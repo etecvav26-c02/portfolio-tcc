@@ -28,8 +28,11 @@ Quanto à área de desenvolvimento de sistemas, uma variedade de recursos natura
 
 
 
-
 [^1]: DOWNIE, Amanda; HAYES, Molly. **O que é a Oracle?** IBM, \[s.d.]. Disponível em: https://www.ibm.com/br-pt/think/topics/oracle. Acesso em: 23 mar. 2026.
 [^2]: Cf. _Oracle._ Disponível em: https://www.oracle.com. Acesso em: 23 mar. 2026.
 [^3]: Cf. DOWNIE, Amanda; HAYES, Molly. Op. cit.
 [^4]: MOZUR, Paul _et al._ **Data centers para IA usam muita água e energia pelo mundo e causam preocupação.** New York Times _apud_ InfoMoney, 22 out. 2025. Disponível em: https://www.infomoney.com.br/business/global/data-centers-para-ia-geram-escassez-de-agua-e-energia-pelo-mundo-e-causam-preocupacao. Acesso em: 23 mar. 2026.
+[^5]: KOZAR, Lena; VOVK, Vova. **Mantendo a saúde mental em equipes de desenvolvimento de _software._** InfoQ, 22 jun. 2020. Disponível: https://www.infoq.com/br/articles/mental-health-software-teams. Acesso em: 26 mar. 2026.
+[^6]: BR MED (Org.). **LER/DORT: Como lesões ocupacionais comprometem a produtividade no Brasil.** BR MED, 11 nov. 2024. Disponível em: https://grupobrmed.com.br/blog/ler-dort-afetam-produtividade-de-profissionais-no-brasil. Acesso em: 26 mar. 2026.
+[^7]: FERNANDES, Pablo. **Resumo de LER/DORT: conceito, classificação, diagnóstico e mais!** Estratégia MED, 19 fev. 2025. Disponível em: https://med.estrategia.com/portal/conteudos-gratis/doencas/resumo-de-ler-dort-conceito-classiicacao-diagnostico-e-mais. Acesso em: 26 mar. 2026.
+
