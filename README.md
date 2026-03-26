@@ -14,8 +14,8 @@ Esse gargalo afeta diretamente alunos estagiários, professores orientadores e e
 
 <div align="center">
 
-| [<img src="https://github.com/ghost.png" width="100">](https://github.com) | [<img src="https://github.com/ghost.png" width="100">](https://github.com) | [<img src="https://github.com/Lucenalitz.png" width="100">](https://github.com/Lucenalitz) |
+| [<img src="https://github.com/ghost.png" width="100">](https://github.com) | [<img src="https://github.com/ghost.png" width="100">](https://github.com/hepatoscopist) | [<img src="https://github.com/Lucenalitz.png" width="100">](https://github.com/Lucenalitz) |
 |---|---|---|
-| *Aladar Batista* | *João Marini* | *Luigi Lucena* |
+| *Aladar P. Batista* | *João A. Marini* | *Luigi F. C. de Lucena* |
 
 </div>
