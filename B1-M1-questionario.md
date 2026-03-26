@@ -16,7 +16,18 @@ O principal produto da Oracle é o seu _Cloud Infrastructure,_ que é uma plataf
 
 **Quais problemas ambientais podem surgir a partir das atividades relacionadas ao ramo de desenvolvimento de sistemas?**
 
-A crescente demanda por tecnologias de inteligência artificial tem resultado em um aumento no número de _data centers_, de acordo com Paul Mozur, cerca de 60% das 1.244 maiores instalações do mundo estão fora dos Estados Unidos e à medida em que mais _data centers_ surgem, a quantidade de energia utilizada para a computação e água para arrefecer os computadores têm piorado aa situação de diversos países como Brasil, Reino Unido, Índia, Malásia, Países Baixos, Singapura e Espanha.[^4] Na Irlanda por exemplo, o consumo de eletricidade por _data centers_ chega a ser mais de 20% da eletricidade do país.
+Quanto à área de desenvolvimento de sistemas, uma variedade de recursos naturais de grande relevância são frequentemente utilizados no processo de fabricação de componentes eletrônicos; em decorrência da crescente demanda por tecnologias de inteligência artificial, é visível um considerável aumento no número de _data centers_, conforme Paul Mozur, aproximadamente 60% das 1244 maiores instalações do mundo estão fora dos Estados Unidos e, à medida em que mais _data centers_ são construídos, a quantidade de energia empregada para a computação e água para arrefecer os computadores têm piorado a situação de diversos países como Brasil, Reino Unido, Índia, Malásia, Países Baixos, Singapura e Espanha. Na Irlanda, por exemplo,[^4] o consumo de eletricidade por _data centers_ chega a constituir mais de 20% do consumo energético do país.
+
+### 3. Segurança do trabalho na área de tecnologia.
+
+**Quais doenças ocupacionais podem estar relacionadas ao trabalho com computadores?**
+
+
+
+**Como essas doenças podem ser evitadas?**
+
+
+
 
 [^1]: DOWNIE, Amanda; HAYES, Molly. **O que é a Oracle?** IBM, \[s.d.]. Disponível em: https://www.ibm.com/br-pt/think/topics/oracle. Acesso em: 23 mar. 2026.
 [^2]: Cf. _Oracle._ Disponível em: https://www.oracle.com. Acesso em: 23 mar. 2026.
