@@ -22,9 +22,11 @@ Quanto à área de desenvolvimento de sistemas, uma variedade de recursos natura
 
 **Quais doenças ocupacionais podem estar relacionadas ao trabalho com computadores?**
 
-
+O trabalho prolongado com computadores pode estar associado à diversas doenças ocupacionais. Dentre elas, estão as Lesões por Esforço Repetitivo (LER) e Distúrbios Osteomusculares Relacionados ao Trabalho (DORT), mostrando-se como dores nos punhos, ombros e, principalmente, na coluna.[^6] A Síndrome da Visão do Computador (CVS) também é frequente, caracterizada por fadiga visual, olhos secos e dores de cabeça devido ao uso excessivo de telas.[^7] Problemas de postura, como lordose ou cifose, que surgem da posição incorreta por longos períodos de tempo. Enquanto estresse e fadiga mental resultam da pressão constante e das muitas tarefas impostas.
 
 **Como essas doenças podem ser evitadas?**
+
+Essas doenças podem ser evitadas com pausas regulares durante a jornada de trabalho, como a regra 20-20-20 para a visão: olhar por 20 segundos para um ponto em torno de 20 pés a cada 20 minutos.[^8] O uso de mobiliário ergônomico, com cadeiras ajustáveis, teclado e mouse na altura adequada e monitor na altura dos olhos, ajuda a reduzir tensões musculares. Alongamentos diários, exercícios leves e postura correta ajudam a prevenir lesões, enquanto o controle da carga de trabalho, técnicas de relaxamento e consultas periódicas auxiliam na prevenção de agravamentos.[^9]
 
 
 
@@ -33,6 +35,7 @@ Quanto à área de desenvolvimento de sistemas, uma variedade de recursos natura
 [^3]: Cf. DOWNIE, Amanda; HAYES, Molly. Op. cit.
 [^4]: MOZUR, Paul _et al._ **Data centers para IA usam muita água e energia pelo mundo e causam preocupação.** New York Times _apud_ InfoMoney, 22 out. 2025. Disponível em: https://www.infomoney.com.br/business/global/data-centers-para-ia-geram-escassez-de-agua-e-energia-pelo-mundo-e-causam-preocupacao. Acesso em: 23 mar. 2026.
 [^5]: KOZAR, Lena; VOVK, Vova. **Mantendo a saúde mental em equipes de desenvolvimento de _software._** InfoQ, 22 jun. 2020. Disponível: https://www.infoq.com/br/articles/mental-health-software-teams. Acesso em: 26 mar. 2026.
-[^6]: BR MED (Org.). **LER/DORT: Como lesões ocupacionais comprometem a produtividade no Brasil.** BR MED, 11 nov. 2024. Disponível em: https://grupobrmed.com.br/blog/ler-dort-afetam-produtividade-de-profissionais-no-brasil. Acesso em: 26 mar. 2026.
-[^7]: FERNANDES, Pablo. **Resumo de LER/DORT: conceito, classificação, diagnóstico e mais!** Estratégia MED, 19 fev. 2025. Disponível em: https://med.estrategia.com/portal/conteudos-gratis/doencas/resumo-de-ler-dort-conceito-classiicacao-diagnostico-e-mais. Acesso em: 26 mar. 2026.
-
+[^6]: FERNANDES, Pablo. **Resumo de LER/DORT: conceito, classificação, diagnóstico e mais!** Estratégia MED, 19 fev. 2025. Disponível em: https://med.estrategia.com/portal/conteudos-gratis/doencas/resumo-de-ler-dort-conceito-classiicacao-diagnostico-e-mais. Acesso em: 26 mar. 2026.
+[^7]: SÁ, Eduardo Costa. Síndrome da visão do computador e função visual em trabalhadores usuários de computador de um hospital público universitário de São Paulo: prevalência e fatores associados. 2016. Tese (Doutorado) – Universidade de São Paulo, São Paulo, 2016. Disponível em: https://doi.org/10.11606/T.6.2017.tde-06012017-095441. Acesso em: 27 mar. 2026.
+[^8]: ASSESSORIA, P. M. X. Vista cansada? Conheça a Regra 20-20-20 para aliviar a fadiga ocular. PMX Oftalmologia, 11 jan. 2024. Disponível em: http://www.pmxcirurgiaoftalmologica.com.br/single-post/vista-cansada-conheca-a-regra-20-20-20-para-aliviar-a-fadiga-ocular. Acesso em: 28 mar. 2026
+[^9]: AZEVEDO, Andreza. Fisioterapeuta destaca formas de prevenir LER/DORT. HU Brasil, 26 abr. 2016. Disponível em: https://www.gov.br/ebserh/pt-br/hospitais-universitarios/regiao-nordeste/hu-ufs/comunicacao/noticias/fisioterapeuta-destaca-formas-de-prevenir-lerdort. Acesso em: 28 mar. 2026.
