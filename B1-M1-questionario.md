@@ -42,6 +42,79 @@ O processo de estágio na ETECVAV envolve vários agentes (aluno, empresa, orien
 
 O escopo é bem delimitado, o sistema será desenvolvido para a própria ETECVAV, focando exclusivamente no processo de estágios. Isso facilita o levantamento de requisitos, já que o acesso aos usuários reais (direção, alunos, orientadores) é direto. As tecnologias necessárias, como desenvolvimento web e banco de dados, estão dentro do conteúdo abordado no curso técnico.
 
+### 5. Cronograma do Projeto
+
+**Qual é a importância de definir um cronograma em um projeto?**
+
+Definir um cronograma é essencial para que a equipe tenha clareza sobre o que precisa ser feito, em que ordem e até quando. Ele permite distribuir responsabilidades de forma equilibrada entre os integrantes, evitar acúmulo de tarefas no final do projeto e identificar antecipadamente possíveis atrasos. Um cronograma bem estruturado também serve como referência para acompanhar o progresso real frente ao planejado, tornando o desenvolvimento mais previsível e organizado.
+
+**Cronograma**
+
+O projeto terá duração de março a outubro, com uma margem de segurança nos meses finais para imprevistos.
+
+### Mês 1 — Março: Pesquisa e Levantamento de Requisitos
+
+| Atividade | Responsável |
+|---|---|
+| Pesquisa sobre sistemas similares e legislação de estágio | Aladar |
+| Levantamento de requisitos funcionais e não funcionais | João Augusto |
+| Definição das tecnologias a serem utilizadas (HTML, CSS, PHP, SQL) | Luigi |
+
+### Mês 2 — Abril: Planejamento e Prototipação
+
+| Atividade | Responsável |
+|---|---|
+| Modelagem do banco de dados (entidades, relacionamentos) | Aladar |
+| Criação dos protótipos de tela (wireframes) | João Augusto |
+| Definição da arquitetura do sistema e estrutura de pastas | Luigi |
+
+### Mês 3 — Maio: Desenvolvimento — Base do Sistema
+
+| Atividade | Responsável |
+|---|---|
+| Desenvolvimento do banco de dados e configuração do servidor | Aladar |
+| Desenvolvimento das telas de login, cadastro e painel do aluno | João Augusto |
+| Desenvolvimento do backend: autenticação e controle de sessão | Luigi |
+
+### Mês 4 — Junho: Desenvolvimento — Funcionalidades Principais
+
+| Atividade | Responsável |
+|---|---|
+| Módulo de registro diário de atividades do estagiário | Aladar |
+| Módulo de validação do supervisor | João Augusto |
+| Painel do orientador e da empresa | Luigi |
+
+### Mês 5 — Julho: Desenvolvimento — Funcionalidades Secundárias
+
+| Atividade | Responsável |
+|---|---|
+| Geolocalização opcional no registro de atividades | Aladar |
+| Histórico auditável de edições dos diários | João Augusto |
+| Módulo de vagas de emprego da empresa | Luigi |
+
+### Mês 6 — Agosto: Testes e Correções
+
+| Atividade | Responsável |
+|---|---|
+| Testes funcionais de todas as funcionalidades | Aladar |
+| Correção de bugs e ajustes de usabilidade | João Augusto |
+| Testes de segurança (injeção SQL, autenticação) | Luigi |
+
+### Mês 7 — Setembro: Finalização e Documentação
+
+| Atividade | Responsável |
+|---|---|
+| Redação do relatório final do TCC | Aladar |
+| Revisão geral do sistema e ajustes finais | João Augusto |
+| Preparação da apresentação do projeto | Luigi |
+
+### Mês 8 — Outubro: Margem de Segurança e Apresentação
+
+| Atividade | Responsável |
+|---|---|
+| Resolução de pendências e imprevistos | Todos |
+| Ensaio da apresentação | Todos |
+| Entrega e apresentação final do TCC | Todos |
 
 
 [^1]: DOWNIE, Amanda; HAYES, Molly. **O que é a Oracle?** IBM, \[s.d.]. Disponível em: https://www.ibm.com/br-pt/think/topics/oracle. Acesso em: 23 mar. 2026.
