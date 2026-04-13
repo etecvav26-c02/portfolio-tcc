@@ -116,6 +116,23 @@ O projeto terá duração de março a outubro, com uma margem de segurança nos 
 | Ensaio da apresentação | Todos |
 | Entrega e apresentação final do TCC | Todos |
 
+### 6. Tipos de pesquisa utilizados no TCC
+
+**Relacione quais tipos de pesquisa o grupo pretende utilizar no TCC e explique o motivo da escolha.**
+
+Pretendemos utilizar uma combinação de pesquisa qualitativa e quantitativa, buscando às seguintes modalidades:
+
+- **Pesquisa bibliográfica**, como base teórica do projeto. Foram levantados e fichados trabalhos acadêmicos relacionados a sistemas de gestão de estágio — como TCCs e monografias de institutos federais e universidades —, que orientem as decisões no desenvolvimento da plataforma.
+
+- **Pesquisa documental**, a partir dos formulários e relatórios de estágio disponibilizados pela própria instituição de ensino (Etec Vasco Antônio Venchiarutti). Esses documentos auxiliam diretamente a modelagem do banco de dados e as funcionalidades do sistema.
+
+- **Entrevista**, utilizada na fase de identificação do problema: a necessidade da plataforma foi levantada a partir de uma entrevista com um colega de classe já envolvido no processo de estágio, o que caracteriza uma coleta direta de dados.
+
+- **Questionário**, previsto na etapa de testes, quando serão coletados *feedbacks* de usuários reais — alunos e orientadores — para avaliar a usabilidade e a eficiência da plataforma.
+
+- **Pesquisa de laboratório**, presente ao longo de todo o desenvolvimento, especialmente nos testes de segurança (como injeção SQL e bypass de autenticação) e nos testes funcionais do sistema como um todo.
+
+A combinação dos tipos de pesquisas listados acima se justifica pela natureza do projeto: enquanto a pesquisa bibliográfica e documental embasam teoricamente o desenvolvimento; entrevista, questionário e laboratório — garantem que a plataforma responda a necessidades reais e funcione de forma correta.
 
 [^1]: DOWNIE, Amanda; HAYES, Molly. **O que é a Oracle?** IBM, \[s.d.]. Disponível em: https://www.ibm.com/br-pt/think/topics/oracle. Acesso em: 23 mar. 2026.
 [^2]: Cf. _Oracle._ Disponível em: https://www.oracle.com. Acesso em: 23 mar. 2026.
