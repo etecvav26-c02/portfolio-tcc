@@ -1,0 +1,91 @@
+<div class="page" id="page-school">
+  <div style="display:flex;flex:1">
+    <aside class="dash-sidebar" style="background:var(--navy)">
+      <div class="dash-logo">
+        <div class="navbar-brand-wrap" style="text-decoration:none;cursor:pointer" onclick="logout()">
+          <div class="logo-mark" style="width:34px;height:34px;font-size:16px;background:var(--blue)">E</div>
+          <span class="brand-name" style="color:#fff;font-size:19px">Esta<span style="color:var(--blue)">gify</span></span>
+        </div>
+      </div>
+      <div class="dash-user">
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0">AL</div>
+        <div><div class="dash-user-name">Ana Lima</div><div class="dash-user-role">Coordenadora · ETEC VAV</div></div>
+      </div>
+      <div style="margin-top:20px">
+        <div class="dash-nav-section">Administração</div>
+        <a class="dash-nav-item active" onclick="showSchoolSection('overview')"><i class="bi bi-grid-fill"></i> Painel geral</a>
+        <a class="dash-nav-item" onclick="showSchoolSection('audit')"><i class="bi bi-search"></i> Auditoria</a>
+        <a class="dash-nav-item" onclick="showSchoolSection('signature')"><i class="bi bi-pen-fill"></i> Assinatura digital</a>
+        <a class="dash-nav-item" onclick="showSchoolSection('deadlines')"><i class="bi bi-calendar-check-fill"></i> Prazos</a>
+        <a class="dash-nav-item" onclick="showSchoolSection('logs')"><i class="bi bi-journal-text"></i> Logs</a>
+        <a class="dash-nav-item" onclick="logout()"><i class="bi bi-box-arrow-left"></i> Sair</a>
+      </div>
+    </aside>
+    <div class="dash-main d-flex flex-column flex-grow-1">
+      <div class="dash-topbar">
+        <div>
+          <div style="font-family:var(--font-head);font-weight:700;font-size:18px;color:var(--navy)" id="school-section-title">Painel Geral</div>
+          <div style="font-size:13px;color:var(--muted)">ETEC Vasco Antônio Venchiarutti</div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <div style="position:relative;cursor:pointer" onclick="showSchoolSection('deadlines')"><i class="bi bi-bell-fill" style="font-size:20px;color:var(--muted)"></i><div class="notif-dot"></div></div>
+          <div onclick="showSchoolSection('overview')" style="width:36px;height:36px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;cursor:pointer">AL</div>
+        </div>
+      </div>
+      <div class="dash-content">
+
+        <!-- VISAO GERAL ESCOLA -->
+        <div id="school-overview">
+          <div class="row g-3 mb-4">
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon blue"><i class="bi bi-mortarboard-fill"></i></div><div class="kpi-num">148</div><div class="kpi-label">Alunos em estágio</div><div class="kpi-delta up"><i class="bi bi-arrow-up-short"></i> 1º semestre 2026</div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon orange"><i class="bi bi-clock-history"></i></div><div class="kpi-num">23</div><div class="kpi-label">Aprovações pendentes</div><div class="kpi-delta down"><i class="bi bi-exclamation-circle"></i> Requer ação</div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon green"><i class="bi bi-building-fill"></i></div><div class="kpi-num">38</div><div class="kpi-label">Empresas parceiras</div><div class="kpi-delta up"><i class="bi bi-arrow-up-short"></i> +5 novas</div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon red"><i class="bi bi-exclamation-triangle-fill"></i></div><div class="kpi-num">7</div><div class="kpi-label">Relatórios atrasados</div><div class="kpi-delta down"><i class="bi bi-arrow-down-short"></i> -3 vs mês ant.</div></div></div>
+          </div>
+
+          <!-- Charts row -->
+          <div class="row g-4 mb-4">
+            <div class="col-md-7">
+              <div class="card-section h-100">
+                <div class="card-section-head"><h5>Status geral dos estágios</h5></div>
+                <div style="padding:24px">
+                  <div style="display:flex;flex-direction:column;gap:12px">
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:600;color:var(--success)">Concluídos</span><span style="font-weight:700">62 alunos (42%)</span></div>
+                      <div style="height:12px;background:var(--light-bg);border-radius:100px;overflow:hidden"><div style="height:100%;width:42%;background:var(--success);border-radius:100px"></div></div>
+                    </div>
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:600;color:var(--sky)">Em andamento</span><span style="font-weight:700">86 alunos (58%)</span></div>
+                      <div style="height:12px;background:var(--light-bg);border-radius:100px;overflow:hidden"><div style="height:100%;width:58%;background:var(--sky);border-radius:100px"></div></div>
+                    </div>
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:600;color:var(--danger)">Atrasados</span><span style="font-weight:700">7 alunos (5%)</span></div>
+                      <div style="height:12px;background:var(--light-bg);border-radius:100px;overflow:hidden"><div style="height:100%;width:5%;background:var(--danger);border-radius:100px"></div></div>
+                    </div>
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:600;color:var(--warning)">Pendentes revisão</span><span style="font-weight:700">23 alunos (16%)</span></div>
+                      <div style="height:12px;background:var(--light-bg);border-radius:100px;overflow:hidden"><div style="height:100%;width:16%;background:var(--warning);border-radius:100px"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-5">
+              <div class="card-section h-100">
+                <div class="card-section-head"><h5>Aprovações pendentes</h5><button class="btn-primary-sm" onclick="showSchoolSection('audit')" style="font-size:12px;padding:5px 12px">Ver todos</button></div>
+                <div>
+                  <div class="notif-item">
+                    <div class="avatar-sm" style="flex-shrink:0">JS</div>
+                    <div><div class="notif-text"><strong>João Silva</strong> — Rel. Março 2026</div><div class="notif-time">Empresa assinou · Aguardando escola</div></div>
+                    <button class="btn-success-sm" onclick="toast('✅ Aprovação final registrada!')" style="flex-shrink:0;font-size:12px;padding:5px 10px">OK</button>
+                  </div>
+                  <div class="notif-item">
+                    <div class="avatar-sm" style="background:var(--mint);flex-shrink:0">MR</div>
+                    <div><div class="notif-text"><strong>Maria Rodrigues</strong> — Rel. Maio 2026</div><div class="notif-time">Empresa assinou · Aguardando escola</div></div>
+                    <button class="btn-success-sm" onclick="toast('✅ Aprovação final registrada!')" style="flex-shrink:0;font-size:12px;padding:5px 10px">OK</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
