@@ -1,0 +1,163 @@
+<div class="page" id="page-student">
+  <div style="display:flex;flex:1">
+    <!-- Sidebar -->
+    <aside class="dash-sidebar">
+      <div class="dash-logo">
+        <div class="navbar-brand-wrap" style="text-decoration:none;cursor:pointer" onclick="logout()">
+          <div class="logo-mark" style="width:34px;height:34px;font-size:16px">E</div>
+          <span class="brand-name" style="color:#fff;font-size:19px">Esta<span>gify</span></span>
+        </div>
+      </div>
+      <div class="dash-user">
+        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--mint));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0">JS</div>
+        <div>
+          <div class="dash-user-name">João Silva</div>
+          <div class="dash-user-role">Aluno · RM 12345</div>
+        </div>
+      </div>
+      <div style="margin-top:20px">
+        <div class="dash-nav-section">Principal</div>
+        <a class="dash-nav-item active" onclick="showStudentSection('overview')"><i class="bi bi-grid-fill"></i> Visão geral</a>
+        <a class="dash-nav-item" onclick="showStudentSection('reports')"><i class="bi bi-file-earmark-text-fill"></i> Meus relatórios</a>
+        <a class="dash-nav-item" onclick="showStudentSection('new-report')"><i class="bi bi-plus-circle-fill"></i> Novo relatório</a>
+        <a class="dash-nav-item" onclick="showStudentSection('signature')"><i class="bi bi-pen-fill"></i> Assinatura digital</a>
+        <div class="dash-nav-section">Suporte</div>
+        <a class="dash-nav-item" onclick="showStudentSection('notifications')"><i class="bi bi-bell-fill"></i> Notificações <span style="background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;margin-left:auto">3</span></a>
+        <a class="dash-nav-item" onclick="showStudentSection('profile')"><i class="bi bi-person-fill"></i> Perfil</a>
+        <a class="dash-nav-item" onclick="logout()" style="margin-top:auto"><i class="bi bi-box-arrow-left"></i> Sair</a>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="dash-main d-flex flex-column flex-grow-1">
+      <!-- Topbar -->
+      <div class="dash-topbar">
+        <div>
+          <div style="font-family:var(--font-head);font-weight:700;font-size:18px;color:var(--navy)" id="student-section-title">Visão Geral</div>
+          <div style="font-size:13px;color:var(--muted)">Bem-vindo de volta, João!</div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <button onclick="showStudentSection('new-report')" class="btn-primary-sm"><i class="bi bi-plus-circle-fill me-1"></i> Novo Relatório</button>
+          <div style="position:relative;cursor:pointer" onclick="showStudentSection('notifications')">
+            <i class="bi bi-bell-fill" style="font-size:20px;color:var(--muted)"></i>
+            <div class="notif-dot"></div>
+          </div>
+          <div onclick="showStudentSection('overview')" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--blue));display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;cursor:pointer">JS</div>
+        </div>
+      </div>
+
+      <!-- AREA DE CONTEUDO -->
+      <div class="dash-content flex-grow-1">
+
+        <!-- SECAO VISAO GERAL-->
+        <div id="student-overview">
+          <!-- KPI cards -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-3">
+              <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="bi bi-clock-fill"></i></div>
+                <div class="kpi-num">320</div>
+                <div class="kpi-label">Horas realizadas</div>
+                <div class="kpi-delta up"><i class="bi bi-arrow-up-short"></i> 80% concluído (400h)</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="kpi-card">
+                <div class="kpi-icon green"><i class="bi bi-file-earmark-check-fill"></i></div>
+                <div class="kpi-num">8</div>
+                <div class="kpi-label">Relatórios entregues</div>
+                <div class="kpi-delta up"><i class="bi bi-arrow-up-short"></i> 6 aprovados</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="kpi-card">
+                <div class="kpi-icon orange"><i class="bi bi-hourglass-split"></i></div>
+                <div class="kpi-num">2</div>
+                <div class="kpi-label">Pendentes</div>
+                <div class="kpi-delta down"><i class="bi bi-exclamation-circle"></i> Requer ação</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="bi bi-pen-fill"></i></div>
+                <div class="kpi-num">2/3</div>
+                <div class="kpi-label">Assinaturas</div>
+                <div class="kpi-delta up"><i class="bi bi-check2"></i> Escola pendente</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PROGRESSO + ATIVIDADE -->
+          <div class="row g-4 mb-4">
+            <div class="col-md-5">
+              <div class="card-section h-100">
+                <div class="card-section-head">
+                  <h5>Progresso do estágio</h5>
+                </div>
+                <div style="padding:28px;text-align:center">
+                  <svg width="160" height="160" viewBox="0 0 160 160">
+                    <circle class="ring-track" cx="80" cy="80" r="64" />
+                    <circle class="ring-fill" cx="80" cy="80" r="64" stroke="url(#ringGrad)" stroke-dasharray="402.12" stroke-dashoffset="80.4" transform="rotate(-90 80 80)" />
+                    <defs>
+                      <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="var(--blue)"/>
+                        <stop offset="100%" stop-color="var(--mint)"/>
+                      </linearGradient>
+                    </defs>
+                    <text x="80" y="72" text-anchor="middle" font-size="28" font-weight="800" fill="var(--navy)" font-family="Outfit,sans-serif">80%</text>
+                    <text x="80" y="92" text-anchor="middle" font-size="13" fill="var(--muted)" font-family="Mulish,sans-serif">concluído</text>
+                  </svg>
+                  <div style="margin-top:16px">
+                    <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:8px"><span>Início</span><span>Término previsto</span></div>
+                    <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--navy)"><span>01/02/2026</span><span>31/07/2026</span></div>
+                    <div style="height:8px;background:var(--light-bg);border-radius:100px;margin-top:12px;overflow:hidden">
+                      <div style="height:100%;width:80%;background:linear-gradient(90deg,var(--sky),var(--mint));border-radius:100px"></div>
+                    </div>
+                  </div>
+                  <div style="margin-top:20px;padding:16px;background:var(--light-bg);border-radius:12px;text-align:left">
+                    <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px">TechCorp Sistemas Ltda.</div>
+                    <div style="font-size:13px;color:var(--muted)">Supervisor: Carlos Pereira</div>
+                    <div style="font-size:13px;color:var(--muted)">Área: Desenvolvimento de Software</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-7">
+              <div class="card-section h-100">
+                <div class="card-section-head">
+                  <h5>Relatórios recentes</h5>
+                  <button class="btn-outline-custom" onclick="showStudentSection('reports')">Ver todos</button>
+                </div>
+                <table class="table-custom">
+                  <thead><tr><th>Período</th><th>Horas</th><th>Status</th><th>Ação</th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><div style="font-weight:600">Maio 2026</div><div style="font-size:12px;color:var(--muted)">01–31/05/2026</div></td>
+                      <td><strong>80h</strong></td>
+                      <td><span class="status-badge approved">Aprovado</span></td>
+                      <td><button class="btn-primary-sm" style="font-size:12px;padding:5px 12px"><i class="bi bi-download"></i> PDF</button></td>
+                    </tr>
+                    <tr>
+                      <td><div style="font-weight:600">Abril 2026</div><div style="font-size:12px;color:var(--muted)">01–30/04/2026</div></td>
+                      <td><strong>80h</strong></td>
+                      <td><span class="status-badge approved">Aprovado</span></td>
+                      <td><button class="btn-primary-sm" style="font-size:12px;padding:5px 12px"><i class="bi bi-download"></i> PDF</button></td>
+                    </tr>
+                    <tr>
+                      <td><div style="font-weight:600">Março 2026</div><div style="font-size:12px;color:var(--muted)">01–31/03/2026</div></td>
+                      <td><strong>80h</strong></td>
+                      <td><span class="status-badge pending">Pendente</span></td>
+                      <td><button onclick="showStudentSection('signature')" class="btn-primary-sm" style="font-size:12px;padding:5px 12px;background:var(--warning)"><i class="bi bi-pen"></i> Assinar</button></td>
+                    </tr>
+                    <tr>
+                      <td><div style="font-weight:600">Fevereiro 2026</div><div style="font-size:12px;color:var(--muted)">01–28/02/2026</div></td>
+                      <td><strong>80h</strong></td>
+                      <td><span class="status-badge approved">Aprovado</span></td>
+                      <td><button class="btn-primary-sm" style="font-size:12px;padding:5px 12px"><i class="bi bi-download"></i> PDF</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
