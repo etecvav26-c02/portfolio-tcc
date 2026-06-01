@@ -1,0 +1,70 @@
+<div class="page" id="page-company">
+  <div style="display:flex;flex:1">
+    <aside class="dash-sidebar">
+      <div class="dash-logo">
+        <div class="navbar-brand-wrap" style="text-decoration:none;cursor:pointer" onclick="logout()">
+          <div class="logo-mark" style="width:34px;height:34px;font-size:16px">E</div>
+          <span class="brand-name" style="color:#fff;font-size:19px">Esta<span>gify</span></span>
+        </div>
+      </div>
+      <div class="dash-user">
+        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--success),var(--mint));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0">CP</div>
+        <div><div class="dash-user-name">Carlos Pereira</div><div class="dash-user-role">Supervisor · TechCorp</div></div>
+      </div>
+      <div style="margin-top:20px">
+        <div class="dash-nav-section">Principal</div>
+        <a class="dash-nav-item active" onclick="showCompanySection('overview')"><i class="bi bi-grid-fill"></i> Dashboard</a>
+        <a class="dash-nav-item" onclick="showCompanySection('pending')"><i class="bi bi-inbox-fill"></i> Fila de aprovação <span style="background:var(--warning);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;margin-left:auto">4</span></a>
+        <a class="dash-nav-item" onclick="showCompanySection('interns')"><i class="bi bi-people-fill"></i> Estagiários</a>
+        <a class="dash-nav-item" onclick="showCompanySection('messages')"><i class="bi bi-chat-dots-fill"></i> Mensagens</a>
+        <a class="dash-nav-item" onclick="logout()"><i class="bi bi-box-arrow-left"></i> Sair</a>
+      </div>
+    </aside>
+    <div class="dash-main d-flex flex-column flex-grow-1">
+      <div class="dash-topbar">
+        <div>
+          <div style="font-family:var(--font-head);font-weight:700;font-size:18px;color:var(--navy)" id="company-section-title">Dashboard</div>
+          <div style="font-size:13px;color:var(--muted)">TechCorp Sistemas Ltda.</div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <div style="position:relative;cursor:pointer" onclick="showCompanySection('messages')"><i class="bi bi-bell-fill" style="font-size:20px;color:var(--muted)"></i><div class="notif-dot"></div></div>
+          <div onclick="showCompanySection('overview')" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--success),var(--mint));display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;cursor:pointer">CP</div>
+        </div>
+      </div>
+      <div class="dash-content">
+
+        <!-- VISAO GERAL EMPRESA -->
+        <div id="company-overview">
+          <div class="row g-3 mb-4">
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon blue"><i class="bi bi-people-fill"></i></div><div class="kpi-num">6</div><div class="kpi-label">Estagiários ativos</div><div class="kpi-delta up"><i class="bi bi-arrow-up-short"></i> +2 este semestre</div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon orange"><i class="bi bi-inbox-fill"></i></div><div class="kpi-num">4</div><div class="kpi-label">Relatórios pendentes</div><div class="kpi-delta down"><i class="bi bi-exclamation-circle"></i> Requer aprovação</div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon green"><i class="bi bi-file-earmark-check-fill"></i></div><div class="kpi-num">32</div><div class="kpi-label">Aprovados no mês</div><div class="kpi-delta up"><i class="bi bi-arrow-up-short"></i> 100% em dia</div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon blue"><i class="bi bi-pen-fill"></i></div><div class="kpi-num">28</div><div class="kpi-label">Assinaturas emitidas</div><div class="kpi-delta up"><i class="bi bi-check2"></i> Todos válidos</div></div></div>
+          </div>
+          <div class="card-section mb-4">
+            <div class="card-section-head"><h5>Relatórios para aprovação</h5><button class="btn-primary-sm" onclick="showCompanySection('pending')">Ver todos (4)</button></div>
+            <table class="table-custom">
+              <thead><tr><th>Aluno</th><th>Período</th><th>Horas</th><th>Enviado em</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar-sm">JS</div><div><div style="font-weight:600">João Silva</div><div style="font-size:12px;color:var(--muted)">RM 12345</div></div></div></td>
+                  <td>Junho 2026</td><td>80h</td><td>01/06/2026</td>
+                  <td><span class="status-badge pending">Aguardando</span></td>
+                  <td style="display:flex;gap:6px">
+                    <button class="btn-success-sm" onclick="approveReport(this)"><i class="bi bi-check-lg"></i> Aprovar</button>
+                    <button class="btn-danger-sm" onclick="rejectReport(this)"><i class="bi bi-x-lg"></i></button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div style="display:flex;align-items:center;gap:10px"><div class="avatar-sm" style="background:linear-gradient(135deg,#7C3AED,#A78BFA)">MR</div><div><div style="font-weight:600">Maria Rodrigues</div><div style="font-size:12px;color:var(--muted)">RM 12346</div></div></div></td>
+                  <td>Junho 2026</td><td>80h</td><td>30/05/2026</td>
+                  <td><span class="status-badge pending">Aguardando</span></td>
+                  <td style="display:flex;gap:6px">
+                    <button class="btn-success-sm" onclick="approveReport(this)"><i class="bi bi-check-lg"></i> Aprovar</button>
+                    <button class="btn-danger-sm" onclick="rejectReport(this)"><i class="bi bi-x-lg"></i></button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
