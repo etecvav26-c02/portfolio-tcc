@@ -161,3 +161,125 @@
             </div>
           </div>
         </div>
+        
+        <!-- SECAO DE NOVO RELATORIO -->
+        <div id="student-new-report" style="display:none">
+          <div style="max-width:760px">
+            <h4 style="font-weight:800;color:var(--navy);margin-bottom:8px">Novo Relatório de Estágio</h4>
+            <p style="color:var(--muted);margin-bottom:28px;font-size:14px">Preencha as informações do relatório mensal. Todos os campos são obrigatórios.</p>
+            <div class="form-step-indicator">
+              <div class="form-step active" id="fstep-1">1. Informações gerais</div>
+              <div class="form-step" id="fstep-2">2. Atividades diárias</div>
+              <div class="form-step" id="fstep-3">3. Assinatura</div>
+            </div>
+
+            <!-- PASSO 1 -->
+            <div id="report-step-1">
+              <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:32px">
+                <div class="form-section-title">Dados do período</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+                  <div>
+                    <label class="form-label-custom">Mês de referência</label>
+                    <select class="auth-form-input"><option>Junho / 2026</option><option>Julho / 2026</option></select>
+                  </div>
+                  <div>
+                    <label class="form-label-custom">Total de horas</label>
+                    <input class="auth-form-input" type="number" value="80" min="1" max="200">
+                  </div>
+                  <div>
+                    <label class="form-label-custom">Data de início</label>
+                    <input class="auth-form-input" type="date" value="2026-06-01">
+                  </div>
+                  <div>
+                    <label class="form-label-custom">Data de término</label>
+                    <input class="auth-form-input" type="date" value="2026-06-30">
+                  </div>
+                </div>
+                <div class="form-section-title">Empresa e supervisor</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+                  <div>
+                    <label class="form-label-custom">Empresa</label>
+                    <input class="auth-form-input" type="text" value="TechCorp Sistemas Ltda." readonly style="background:#F8FAFC">
+                  </div>
+                  <div>
+                    <label class="form-label-custom">Supervisor</label>
+                    <input class="auth-form-input" type="text" value="Carlos Pereira" readonly style="background:#F8FAFC">
+                  </div>
+                </div>
+                <div class="form-section-title">Descrição geral</div>
+                <div style="margin-bottom:8px">
+                  <label class="form-label-custom">Resumo das atividades do mês</label>
+                  <textarea class="auth-form-input" rows="4" style="resize:vertical" placeholder="Descreva as principais atividades realizadas durante o mês...">Durante o mês, participei do desenvolvimento de uma nova feature no sistema de gestão da empresa, utilizando Python e React. Realizei testes unitários e code reviews.</textarea>
+                </div>
+                <div style="margin-top:24px;display:flex;justify-content:flex-end">
+                  <button class="btn-primary-sm" onclick="reportNextStep(2)">Próximo: Atividades diárias <i class="bi bi-arrow-right"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PASSO 2 -->
+            <div id="report-step-2" style="display:none">
+              <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:32px">
+                <div class="form-section-title">Registro de atividades diárias</div>
+                <div id="daily-entries">
+                  <div class="daily-entry" style="background:var(--light-bg);border-radius:12px;padding:16px;margin-bottom:12px">
+                    <div style="display:grid;grid-template-columns:130px 100px 100px 1fr;gap:12px;align-items:end">
+                      <div><label class="form-label-custom">Data</label><input class="auth-form-input" type="date" value="2026-06-02" style="padding:10px 12px;font-size:13px"></div>
+                      <div><label class="form-label-custom">Entrada</label><input class="auth-form-input" type="time" value="08:00" style="padding:10px 12px;font-size:13px"></div>
+                      <div><label class="form-label-custom">Saída</label><input class="auth-form-input" type="time" value="17:00" style="padding:10px 12px;font-size:13px"></div>
+                      <div><label class="form-label-custom">Atividades realizadas</label><input class="auth-form-input" type="text" placeholder="Descreva as atividades..." value="Desenvolvimento de API REST para módulo de autenticação" style="padding:10px 12px;font-size:13px"></div>
+                    </div>
+                  </div>
+                  <div class="daily-entry" style="background:var(--light-bg);border-radius:12px;padding:16px;margin-bottom:12px">
+                    <div style="display:grid;grid-template-columns:130px 100px 100px 1fr;gap:12px;align-items:end">
+                      <div><label class="form-label-custom">Data</label><input class="auth-form-input" type="date" value="2026-06-03" style="padding:10px 12px;font-size:13px"></div>
+                      <div><label class="form-label-custom">Entrada</label><input class="auth-form-input" type="time" value="08:00" style="padding:10px 12px;font-size:13px"></div>
+                      <div><label class="form-label-custom">Saída</label><input class="auth-form-input" type="time" value="17:00" style="padding:10px 12px;font-size:13px"></div>
+                      <div><label class="form-label-custom">Atividades realizadas</label><input class="auth-form-input" type="text" value="Revisão de código e correção de bugs no módulo financeiro" style="padding:10px 12px;font-size:13px"></div>
+                    </div>
+                  </div>
+                </div>
+                <button onclick="addDailyEntry()" class="btn-outline-custom" style="width:100%;margin-bottom:24px">
+                  <i class="bi bi-plus-circle"></i> Adicionar dia
+                </button>
+                <div style="display:flex;justify-content:space-between">
+                  <button class="btn-outline-custom" onclick="reportNextStep(1)"><i class="bi bi-arrow-left"></i> Voltar</button>
+                  <button class="btn-primary-sm" onclick="reportNextStep(3)">Próximo: Assinatura <i class="bi bi-arrow-right"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- PASSO 3 -->
+            <div id="report-step-3" style="display:none">
+              <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:32px">
+                <div class="form-section-title">Assinatura digital do aluno</div>
+                <p style="font-size:14px;color:var(--muted);margin-bottom:20px">Clique no campo abaixo para assinar digitalmente. A assinatura é gerada com hash criptográfico único vinculado ao seu CPF e data/hora.</p>
+                <div class="sig-canvas-wrap" id="sig-pad" onclick="doSign()">
+                  <i class="bi bi-pen" style="font-size:32px;color:var(--border)"></i>
+                  <div style="font-size:14px;color:var(--muted)">Clique para assinar</div>
+                </div>
+                <div id="sig-info" style="display:none;margin-top:16px;background:var(--light-bg);border-radius:12px;padding:16px;font-size:13px">
+                  <div style="display:flex;align-items:center;gap:8px;color:var(--success);font-weight:700;margin-bottom:8px"><i class="bi bi-shield-check-fill"></i> Assinatura digital gerada com sucesso</div>
+                  <div style="color:var(--muted)"><strong>Hash:</strong> <code id="sig-hash" style="color:var(--navy);font-size:12px"></code></div>
+                  <div style="color:var(--muted);margin-top:4px"><strong>Data/hora:</strong> <span id="sig-datetime"></span></div>
+                </div>
+                <div style="margin-top:24px;background:var(--light-bg);border-radius:12px;padding:16px;font-size:13px">
+                  <div style="font-weight:700;color:var(--navy);margin-bottom:12px">📋 Resumo do relatório</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--muted)">
+                    <span>Aluno: <strong style="color:var(--navy)">João Silva</strong></span>
+                    <span>Período: <strong style="color:var(--navy)">Junho 2026</strong></span>
+                    <span>Empresa: <strong style="color:var(--navy)">TechCorp</strong></span>
+                    <span>Total de horas: <strong style="color:var(--navy)">80h</strong></span>
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-top:24px">
+                  <button class="btn-outline-custom" onclick="reportNextStep(2)"><i class="bi bi-arrow-left"></i> Voltar</button>
+                  <button class="btn-primary-sm" id="btn-submit-report" onclick="submitReport()">
+                    <i class="bi bi-send-fill"></i> Enviar relatório
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
