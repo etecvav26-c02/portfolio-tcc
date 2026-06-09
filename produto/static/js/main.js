@@ -146,3 +146,94 @@ function sigDocument(btn) {
   btn.disabled = true;
   toast('🔏 Documento assinado digitalmente!');
 }
+
+
+// ─── APROVAR/REJEITAR ───
+function approveReport(btn) {
+  const row = btn.closest('tr') || btn.closest('div[style*="border:1.5px"]');
+  if (row) {
+    const badge = row.querySelector('.status-badge');
+    if (badge) {
+      badge.className = 'status-badge approved';
+      badge.innerHTML = '';
+      badge.insertAdjacentText('beforeend', 'Aprovado');
+    }
+  }
+  btn.closest('td,div').querySelectorAll('button').forEach(b => b.disabled = true);
+  toast('✅ Relatório aprovado e assinado digitalmente!');
+}
+
+function schoolApprove(btn) {
+  const row = btn.closest('tr');
+  if (row) {
+    const badge = row.querySelector('.status-badge');
+    if (badge) {
+      badge.className = 'status-badge approved';
+      badge.textContent = 'Aprovado';
+    }
+    const icon = row.querySelector('.bi-hourglass-split');
+    if (icon) {
+      icon.className = 'bi bi-check-circle-fill';
+      icon.style.color = 'var(--success)';
+    }
+  }
+  btn.disabled = true;
+  btn.textContent = 'Aprovado';
+  toast('✅ Aprovação final e assinatura da escola registradas!');
+}
+
+function rejectReport(btn) {
+  const row = btn.closest('tr') || btn.closest('div[style*="border:1.5px"]');
+  if (row) {
+    const badge = row.querySelector('.status-badge');
+    if (badge) {
+      badge.className = 'status-badge rejected';
+      badge.innerHTML = '';
+      badge.insertAdjacentText('beforeend', 'Revisão');
+    }
+  }
+  toast('🔄 Revisão solicitada ao aluno!');
+}
+
+function submitReport() {
+  const sigPad = document.getElementById('sig-pad');
+  if (!sigPad.classList.contains('signed')) {
+    toast('⚠️ Assine o relatório antes de enviar!');
+    return;
+  }
+  toast('📤 Relatório enviado para aprovação da empresa!');
+  setTimeout(() => showStudentSection('overview'), 1500);
+}
+
+// ─── ADICIONAR ENTRADA DIARIA ───
+function addDailyEntry() {
+  const container = document.getElementById('daily-entries');
+  const entry = document.createElement('div');
+  entry.className = 'daily-entry';
+  entry.style.cssText = 'background:var(--light-bg);border-radius:12px;padding:16px;margin-bottom:12px';
+  entry.innerHTML = `<div style="display:grid;grid-template-columns:130px 100px 100px 1fr;gap:12px;align-items:end">
+    <div><label class="form-label-custom">Data</label><input class="auth-form-input" type="date" style="padding:10px 12px;font-size:13px"></div>
+    <div><label class="form-label-custom">Entrada</label><input class="auth-form-input" type="time" value="08:00" style="padding:10px 12px;font-size:13px"></div>
+    <div><label class="form-label-custom">Saída</label><input class="auth-form-input" type="time" value="17:00" style="padding:10px 12px;font-size:13px"></div>
+    <div><label class="form-label-custom">Atividades realizadas</label><input class="auth-form-input" type="text" placeholder="Descreva as atividades..." style="padding:10px 12px;font-size:13px"></div>
+  </div>`;
+  container.appendChild(entry);
+}
+
+// ─── TOAST ───
+function toast(msg) {
+  const ct = document.getElementById('toastCt');
+  const el = document.createElement('div');
+  el.className = 'toast-msg';
+  el.textContent = msg;
+  ct.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transition = 'opacity .3s';
+    setTimeout(() => el.remove(), 300);
+  }, 3000);
+}
+
+function scrollToFeatures() {
+  document.getElementById('features').scrollIntoView({ behavior: 'smooth' });
+}
