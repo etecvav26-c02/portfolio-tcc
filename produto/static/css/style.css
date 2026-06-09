@@ -353,3 +353,88 @@ h1,h2,h3,h4,h5,h6 { font-family: var(--font-head); }
 .notif-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
 .notif-text { font-size: 14px; color: var(--text); line-height: 1.5; }
 .notif-time { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+
+/* ─── FORMULARIO DE RELATORIO ─── */
+.form-step-indicator {
+  display: flex; gap: 0;
+  background: var(--light-bg); border-radius: 100px; padding: 4px;
+  margin-bottom: 36px;
+}
+.form-step {
+  flex: 1; text-align: center; padding: 10px 16px;
+  border-radius: 100px; font-size: 13px; font-weight: 600;
+  color: var(--muted); cursor: pointer; transition: var(--trans);
+}
+.form-step.active { background: var(--blue); color: #fff; box-shadow: 0 4px 14px rgba(41,119,255,.3); }
+.form-step.done { color: var(--success); }
+.form-section { margin-bottom: 28px; }
+.form-section-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+
+/* ─── PAINEL DE ASSINATURA ─── */
+.sig-canvas-wrap {
+  border: 2px dashed var(--border); border-radius: var(--radius-md);
+  background: #FAFBFF; height: 160px;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 10px; cursor: crosshair;
+  position: relative; overflow: hidden;
+}
+.sig-canvas-wrap.signed { border-color: var(--success); border-style: solid; }
+.sig-drawn { font-family: 'Dancing Script', cursive; font-size: 36px; color: var(--navy); }
+
+/* ─── INDICADOR DE NOTIFICACOES ─── */
+.notif-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--danger);
+  position: absolute; top: -2px; right: -2px;
+}
+
+/* ─── OUTROS ─── */
+.text-sky { color: var(--sky) !important; }
+.text-navy { color: var(--navy) !important; }
+.text-muted-custom { color: var(--muted); }
+.bg-light-blue { background: var(--light-bg); }
+.fw-800 { font-weight: 800; }
+.btn-outline-custom {
+  background: transparent; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); padding: 9px 20px;
+  font-family: var(--font-body); font-weight: 600; font-size: 14px;
+  color: var(--text); cursor: pointer; transition: var(--trans);
+}
+.btn-outline-custom:hover { border-color: var(--sky); color: var(--sky); }
+.btn-primary-sm {
+  background: var(--blue); color: #fff; border: none;
+  border-radius: var(--radius-sm); padding: 9px 20px;
+  font-family: var(--font-body); font-weight: 700; font-size: 14px;
+  cursor: pointer; transition: var(--trans);
+}
+.btn-primary-sm:hover { background: var(--navy); }
+.btn-success-sm { background: var(--success); color: #fff; border: none; border-radius: var(--radius-sm); padding: 7px 16px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.btn-danger-sm { background: var(--danger); color: #fff; border: none; border-radius: var(--radius-sm); padding: 7px 16px; font-weight: 700; font-size: 13px; cursor: pointer; }
+.progress-ring { transform-origin: 50% 50%; }
+.ring-track { fill: none; stroke: #E5EEFF; stroke-width: 10; }
+.ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; stroke-dashoffset: 0; }
+.toast-container { position: fixed; bottom: 28px; right: 28px; z-index: 9999; display: flex; flex-direction: column; gap: 12px; }
+.toast-msg {
+  background: var(--navy); color: #fff; border-radius: 12px;
+  padding: 14px 20px; font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-lg);
+  animation: toastIn .3s ease;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+.footer-estagify { background: var(--navy); color: rgba(255,255,255,.5); padding: 60px 0 40px; }
+.footer-estagify .footer-brand { font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 12px; font-family: var(--font-head); }
+.footer-link { color: rgba(255,255,255,.5); text-decoration: none; font-size: 14px; display: block; margin-bottom: 10px; transition: var(--trans); }
+.footer-link:hover { color: var(--sky); }
+
+/* ─── RESPONSIVO ─── */
+@media (max-width: 768px) {
+  .auth-wrap { grid-template-columns: 1fr; }
+  .auth-left { display: none; }
+  .dash-sidebar { display: none; }
+  .hero h1 { font-size: 2rem; }
+}
+
+select.auth-form-input { cursor: pointer; }
+.dash-user { display: flex; align-items: center; gap: 12px; margin: 16px 24px 0; padding: 16px; background: rgba(255,255,255,.06); border-radius: 12px; }
+.dash-user-name { font-size: 14px; font-weight: 700; color: #fff; }
+.dash-user-role { font-size: 12px; color: rgba(255,255,255,.4); }
