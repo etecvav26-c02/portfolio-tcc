@@ -105,3 +105,43 @@
                 <div style="height:6px;background:var(--light-bg);border-radius:100px;margin-top:8px;overflow:hidden"><div style="height:100%;width:80%;background:linear-gradient(90deg,var(--sky),var(--mint));border-radius:100px"></div></div>
               </div>
             </div>
+              <div class="col-md-4">
+              <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-md);padding:24px;text-align:center">
+                <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#A78BFA);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;margin:0 auto 16px">MR</div>
+                <div style="font-weight:700;font-size:16px;color:var(--navy)">Maria Rodrigues</div>
+                <div style="font-size:13px;color:var(--muted);margin-bottom:12px">RM 12346 · Desenvolvimento de Sistemas</div>
+                <span class="status-badge approved">Ativa</span>
+                <div style="margin-top:16px;font-size:13px;color:var(--muted)">240/400h cumpridas</div>
+                <div style="height:6px;background:var(--light-bg);border-radius:100px;margin-top:8px;overflow:hidden"><div style="height:100%;width:60%;background:linear-gradient(90deg,#7C3AED,#A78BFA);border-radius:100px"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MENSAGENS -->
+        <div id="company-messages" style="display:none">
+          <div style="max-width:640px">
+            <h4 style="font-weight:800;color:var(--navy);margin-bottom:24px">Mensagens</h4>
+            <div class="card-section">
+              <div style="padding:24px;display:flex;flex-direction:column;gap:16px">
+                <div style="padding:16px;background:var(--light-bg);border-radius:12px;border-left:3px solid var(--sky)">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div class="avatar-sm" style="width:28px;height:28px;font-size:11px">AL</div><strong style="font-size:14px">Ana Lima (Coordenadora ETEC)</strong><span style="font-size:12px;color:var(--muted);margin-left:auto">Hoje 10:30</span></div>
+                  <div style="font-size:14px;color:var(--text)">Bom dia! Gostaria de confirmar as horas totais de estágio do aluno João Silva para o relatório final.</div>
+                </div>
+                <div style="padding:16px;background:#EFF6FF;border-radius:12px;border-left:3px solid var(--blue);margin-left:40px">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div class="avatar-sm" style="width:28px;height:28px;font-size:11px">CP</div><strong style="font-size:14px">Carlos Pereira (você)</strong><span style="font-size:12px;color:var(--muted);margin-left:auto">Hoje 11:15</span></div>
+                  <div style="font-size:14px;color:var(--text)">Olá Ana! O João cumpriu 320h até agora, previsto para terminar em julho com as 400h totais.</div>
+                </div>
+              </div>
+              <div style="padding:16px;border-top:1px solid var(--border);display:flex;gap:12px">
+                <input class="auth-form-input" placeholder="Escreva uma mensagem..." style="flex:1">
+                <button class="btn-primary-sm" onclick="toast('💬 Mensagem enviada!')"><i class="bi bi-send-fill"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
