@@ -283,3 +283,115 @@
           </div>
         </div>
         
+        <!-- SECAO DE NOTIFICACOES -->
+        <div id="student-notifications" style="display:none">
+          <div style="max-width:680px">
+            <h4 style="font-weight:800;color:var(--navy);margin-bottom:24px">Notificações</h4>
+            <div class="card-section">
+              <div class="notif-item">
+                <div class="notif-icon" style="background:#ECFDF5;color:var(--success)"><i class="bi bi-check-circle-fill"></i></div>
+                <div>
+                  <div class="notif-text"><strong>Relatório de Abril aprovado</strong> — O supervisor Carlos Pereira aprovou seu relatório de Abril 2026.</div>
+                  <div class="notif-time">Há 2 horas</div>
+                </div>
+              </div>
+              <div class="notif-item">
+                <div class="notif-icon" style="background:#FFF7ED;color:var(--warning)"><i class="bi bi-exclamation-circle-fill"></i></div>
+                <div>
+                  <div class="notif-text"><strong>Prazo se aproximando</strong> — Faltam 5 dias para enviar o relatório de Junho 2026.</div>
+                  <div class="notif-time">Há 1 dia</div>
+                </div>
+              </div>
+              <div class="notif-item">
+                <div class="notif-icon" style="background:#EFF6FF;color:var(--sky)"><i class="bi bi-pen-fill"></i></div>
+                <div>
+                  <div class="notif-text"><strong>Assinatura pendente</strong> — O relatório de Março 2026 aguarda sua assinatura digital.</div>
+                  <div class="notif-time">Há 3 dias</div>
+                </div>
+              </div>
+              <div class="notif-item">
+                <div class="notif-icon" style="background:#F5F3FF;color:#7C3AED"><i class="bi bi-chat-fill"></i></div>
+                <div>
+                  <div class="notif-text"><strong>Mensagem da coordenação</strong> — A coordenadora Ana Lima enviou uma mensagem sobre seu estágio.</div>
+                  <div class="notif-time">Há 5 dias</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECAO DE ASSINATURA -->
+        <div id="student-signature" style="display:none">
+          <div style="max-width:640px">
+            <h4 style="font-weight:800;color:var(--navy);margin-bottom:8px">Assinatura Digital</h4>
+            <p style="color:var(--muted);font-size:14px;margin-bottom:28px">Assine digitalmente os documentos pendentes. Cada assinatura gera um hash único verificável.</p>
+            <div class="card-section">
+              <div class="card-section-head"><h5>Documentos aguardando assinatura</h5></div>
+              <div style="padding:24px;display:flex;flex-direction:column;gap:16px">
+                <div style="display:flex;align-items:center;gap:16px;padding:16px;background:var(--light-bg);border-radius:12px;border:1.5px solid rgba(245,158,11,.3)">
+                  <div style="width:44px;height:44px;background:#FFF7ED;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--warning);flex-shrink:0"><i class="bi bi-file-earmark-text-fill"></i></div>
+                  <div style="flex:1">
+                    <div style="font-weight:700;color:var(--navy)">Relatório Mensal — Março 2026</div>
+                    <div style="font-size:13px;color:var(--muted)">Aguardando sua assinatura de aluno</div>
+                  </div>
+                  <button class="btn-primary-sm" onclick="sigDocument(this)"><i class="bi bi-pen-fill"></i> Assinar</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:16px;padding:16px;background:#ECFDF5;border-radius:12px;border:1.5px solid rgba(16,185,129,.3)">
+                  <div style="width:44px;height:44px;background:#D1FAE5;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--success);flex-shrink:0"><i class="bi bi-file-earmark-check-fill"></i></div>
+                  <div style="flex:1">
+                    <div style="font-weight:700;color:var(--navy)">Relatório Mensal — Abril 2026</div>
+                    <div style="font-size:13px;color:var(--success)">✓ Assinado em 28/04/2026 às 10:32</div>
+                  </div>
+                  <button class="btn-primary-sm" style="background:var(--success)"><i class="bi bi-download"></i> PDF</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECAO DE RELATORIO -->
+        <div id="student-reports" style="display:none">
+          <h4 style="font-weight:800;color:var(--navy);margin-bottom:24px">Todos os relatórios</h4>
+          <div class="card-section">
+            <div class="card-section-head">
+              <h5>Histórico de relatórios</h5>
+              <button class="btn-primary-sm" onclick="showStudentSection('new-report')"><i class="bi bi-plus-circle-fill me-1"></i> Novo</button>
+            </div>
+            <table class="table-custom">
+              <thead><tr><th>Período</th><th>Empresa</th><th>Horas</th><th>Entregue em</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Maio 2026</strong></td><td>TechCorp</td><td>80h</td><td>31/05/2026</td><td><span class="status-badge approved">Aprovado</span></td><td><button class="btn-primary-sm" style="font-size:12px;padding:5px 12px"><i class="bi bi-download"></i></button></td></tr>
+                <tr><td><strong>Abril 2026</strong></td><td>TechCorp</td><td>80h</td><td>30/04/2026</td><td><span class="status-badge approved">Aprovado</span></td><td><button class="btn-primary-sm" style="font-size:12px;padding:5px 12px"><i class="bi bi-download"></i></button></td></tr>
+                <tr><td><strong>Março 2026</strong></td><td>TechCorp</td><td>80h</td><td>31/03/2026</td><td><span class="status-badge pending">Pendente</span></td><td><button onclick="showStudentSection('signature')" class="btn-primary-sm" style="font-size:12px;padding:5px 12px;background:var(--warning)"><i class="bi bi-pen"></i></button></td></tr>
+                <tr><td><strong>Fevereiro 2026</strong></td><td>TechCorp</td><td>80h</td><td>28/02/2026</td><td><span class="status-badge approved">Aprovado</span></td><td><button class="btn-primary-sm" style="font-size:12px;padding:5px 12px"><i class="bi bi-download"></i></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SECAO DE PERFIL -->
+        <div id="student-profile" style="display:none">
+          <div style="max-width:600px">
+            <h4 style="font-weight:800;color:var(--navy);margin-bottom:24px">Meu Perfil</h4>
+            <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:32px">
+              <div style="display:flex;align-items:center;gap:20px;margin-bottom:32px">
+                <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--blue));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px;color:#fff">JS</div>
+                <div><div style="font-size:1.3rem;font-weight:800;color:var(--navy)">João Silva</div><div style="color:var(--muted)">Aluno · Desenvolvimento de Sistemas · Turma 3ºC</div></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                <div><label class="form-label-custom">RM</label><input class="auth-form-input" value="12345" readonly style="background:#F8FAFC"></div>
+                <div><label class="form-label-custom">CPF</label><input class="auth-form-input" value="123.456.789-00" readonly style="background:#F8FAFC"></div>
+                <div><label class="form-label-custom">E-mail</label><input class="auth-form-input" value="joao.silva@aluno.cps.sp.gov.br"></div>
+                <div><label class="form-label-custom">Telefone</label><input class="auth-form-input" value="(11) 99999-8888"></div>
+              </div>
+              <div style="margin-top:24px;display:flex;justify-content:flex-end">
+                <button class="btn-primary-sm" onclick="toast('✅ Perfil atualizado com sucesso!')">Salvar alterações</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
