@@ -259,3 +259,194 @@ Métodos:
 Essas classes poderiam estar relacionadas. Por exemplo, um aluno pode ter vários empréstimos e cada empréstimo pode estar relacionado a um livro.
 
 ---
+
+## 4. Comparação entre Diagrama de Caso de Uso e Diagrama de Classes
+
+Apesar de os dois diagramas fazerem parte da UML, eles têm objetivos diferentes. O Diagrama de Caso de Uso está mais relacionado às funcionalidades do sistema e à forma como os usuários interagem com elas. Já o Diagrama de Classes representa a estrutura interna do sistema, mostrando suas classes, atributos, métodos e relacionamentos.
+
+### 4.1 Diagrama de Caso de Uso
+
+O Diagrama de Caso de Uso é utilizado principalmente para representar os requisitos funcionais de um sistema. Ele ajuda a identificar quem utiliza o sistema e quais funcionalidades estão disponíveis para cada ator.
+
+Por exemplo, em uma biblioteca, o diagrama pode mostrar que o aluno pode consultar livros e fazer reservas, enquanto o bibliotecário pode cadastrar livros e registrar empréstimos.
+
+Dessa forma, esse diagrama apresenta uma visão mais próxima do usuário, mostrando o que ele pode fazer e quais comportamentos são esperados do sistema.
+
+### 4.2 Diagrama de Classes
+
+O Diagrama de Classes apresenta uma visão mais estrutural do sistema. Ele mostra os elementos que fazem parte da construção do software, como classes, atributos, métodos e os relacionamentos existentes entre elas.
+
+No exemplo de uma biblioteca, poderiam existir classes como `Aluno`, `Livro` e `Emprestimo`. Cada uma dessas classes teria informações e comportamentos que seriam utilizados durante o funcionamento do sistema.
+
+Assim, o Diagrama de Classes está mais relacionado à organização interna do software e pode ajudar os desenvolvedores a entender melhor como o sistema será estruturado e implementado.
+
+### 4.3 Principais diferenças
+
+O Diagrama de Caso de Uso apresenta as funcionalidades do sistema e a interação dos usuários com elas. Seu foco está nos atores e nos casos de uso, sendo utilizado principalmente para entender e organizar os requisitos do sistema.
+
+Já o Diagrama de Classes apresenta a estrutura do sistema, mostrando suas classes, atributos, métodos e relacionamentos. Ele pode ser utilizado durante a análise, o planejamento e a implementação do software.
+
+De forma resumida, o Diagrama de Caso de Uso mostra o que o sistema deve fazer, enquanto o Diagrama de Classes mostra como sua estrutura pode ser organizada. Por isso, os dois diagramas podem ser usados em conjunto para facilitar o desenvolvimento e a compreensão do sistema.
+
+---
+
+## 5. Aplicação Prática
+
+Para colocar os conceitos apresentados em prática, será considerado um sistema simples para o gerenciamento de uma biblioteca.
+
+O objetivo desse sistema seria permitir o cadastro e a consulta de livros, o controle dos usuários e o registro de empréstimos e devoluções.
+
+### 5.1 Atores
+
+Os principais atores do sistema poderiam ser:
+
+**Aluno**
+
+O aluno utilizaria o sistema para consultar livros disponíveis, fazer reservas e verificar seus empréstimos.
+
+**Bibliotecário**
+
+O bibliotecário seria responsável pelo gerenciamento dos livros e dos empréstimos. Ele poderia cadastrar e alterar informações dos livros, registrar empréstimos e também registrar devoluções.
+
+**Administrador**
+
+O administrador poderia ter funções relacionadas ao gerenciamento dos usuários e à administração geral do sistema.
+
+### 5.2 Funcionalidades
+
+Entre as principais funcionalidades do sistema estariam:
+
+- realizar login;
+- cadastrar usuários;
+- cadastrar livros;
+- alterar informações de livros;
+- consultar livros;
+- verificar disponibilidade;
+- reservar livros;
+- registrar empréstimos;
+- registrar devoluções;
+- consultar empréstimos;
+- verificar livros em atraso;
+- gerar relatórios.
+
+Essas funcionalidades poderiam ser representadas em um Diagrama de Caso de Uso, relacionando cada ator às ações que ele pode realizar dentro do sistema.
+
+### 5.3 Possíveis classes
+
+A partir das funcionalidades identificadas, algumas classes poderiam ser definidas.
+
+**Classe Usuário**
+
+Atributos:
+
+- nome;
+- e-mail;
+- senha;
+- matrícula ou identificação.
+
+Métodos:
+
+- realizarLogin();
+- alterarDados();
+- consultarEmprestimos().
+
+**Classe Aluno**
+
+A classe `Aluno` poderia representar os estudantes cadastrados na biblioteca.
+
+Atributos:
+
+- matrícula;
+- curso.
+
+Métodos:
+
+- reservarLivro();
+- consultarLivros().
+
+Ela poderia ter uma relação de herança com a classe `Usuário`, aproveitando as características que são comuns aos usuários do sistema.
+
+**Classe Livro**
+
+Atributos:
+
+- título;
+- autor;
+- ISBN;
+- ano de publicação;
+- disponibilidade.
+
+Métodos:
+
+- emprestar();
+- devolver();
+- verificarDisponibilidade().
+
+**Classe Empréstimo**
+
+Atributos:
+
+- dataEmprestimo;
+- dataDevolucao;
+- status.
+
+Métodos:
+
+- registrar();
+- finalizar();
+- verificarAtraso().
+
+**Classe Bibliotecário**
+
+A classe `Bibliotecário` poderia representar os funcionários responsáveis pelo gerenciamento da biblioteca.
+
+Atributos:
+
+- nome;
+- matrícula;
+- e-mail.
+
+Métodos:
+
+- cadastrarLivro();
+- registrarEmprestimo();
+- registrarDevolucao();
+- atualizarLivro().
+
+### 5.4 Relacionamentos
+
+As classes apresentadas poderiam possuir diferentes relacionamentos.
+
+Um `Aluno` poderia ter vários `Empréstimos`, enquanto cada `Empréstimo` estaria relacionado a um `Livro`. Assim, seria possível identificar qual aluno realizou o empréstimo e qual livro foi emprestado.
+
+O `Bibliotecário` poderia estar relacionado às operações de cadastro, empréstimo e devolução dos livros. Também poderia existir uma relação de herança entre `Usuário` e classes como `Aluno` e `Bibliotecário`.
+
+Dessa forma, os dois diagramas podem ser utilizados em conjunto: o Diagrama de Caso de Uso mostra as ações que cada ator pode realizar, enquanto o Diagrama de Classes apresenta a estrutura necessária para realizar essas ações.
+
+---
+
+## 6. Conclusão
+
+A UML é uma ferramenta importante no desenvolvimento de software, pois permite representar sistemas de forma visual e organizada. Seus diagramas ajudam a compreender os requisitos, a estrutura e o funcionamento de um sistema.
+
+O Diagrama de Caso de Uso permite identificar os atores e as funcionalidades do sistema, enquanto o Diagrama de Classes apresenta suas classes, atributos, métodos e relacionamentos.
+
+Com o estudo realizado, foi possível compreender que a UML não é uma linguagem de programação, mas uma linguagem de modelagem. Também foi possível perceber, por meio do exemplo de uma biblioteca, como os diagramas de Caso de Uso e de Classes podem ser utilizados juntos para representar um sistema de forma clara e organizada.
+
+---
+
+# Referências
+
+BOOCH, Grady; RUMBAUGH, James; JACOBSON, Ivar. *The Unified Modeling Language User Guide*. 2. ed. Boston: Addison-Wesley, 2005.
+
+FOWLER, Martin. *UML Distilled: A Brief Guide to the Standard Object Modeling Language*. 3. ed. Boston: Addison-Wesley, 2003.
+
+IBM. *What is a class diagram?* IBM, 2023. Disponível em: https://www.ibm.com/think/topics/class-diagram. Acesso em: 13 ago. 2026.
+
+IBM. *What is a use case diagram?* IBM, 2026. Disponível em: https://www.ibm.com/think/topics/use-case-diagram. Acesso em: 13 ago. 2026.
+
+LARMAN, Craig. *Applying UML and Patterns: An Introduction to Object-Oriented Analysis and Design and Iterative Development*. 3. ed. Upper Saddle River: Prentice Hall, 2004.
+
+OBJECT MANAGEMENT GROUP. *OMG Unified Modeling Language (OMG UML), Version 2.5.1*. Needham: Object Management Group, 2017. Disponível em: https://www.omg.org/spec/UML/2.5.1/. Acesso em: 15 ago. 2026.
+
+OBJECT MANAGEMENT GROUP. *Unified Modeling Language (UML)*. Object Management Group, 2026. Disponível em: https://www.omg.org/uml/. Acesso em: 15 ago. 2026.
