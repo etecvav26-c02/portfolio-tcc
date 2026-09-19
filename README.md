@@ -10,6 +10,59 @@ Esse gargalo afeta diretamente alunos estagiários, professores orientadores e e
 
 ---
 
+## Visão Geral
+
+O **Estagify** desburocratiza e digitaliza todo o fluxo de acompanhamento de estágios curriculares entre os três pilares do processo:
+1. **Aluno (Estagiário)**: Cadastra o estágio, preenche diários de bordo e envia relatórios.
+2. **Empresa (Supervisor)**: Avalia o desempenho do estagiário e aprova relatórios com rubrica visual.
+3. **Instituição de Ensino (Escola/Coordenador)**: Homologa os termos de estágio, aprova relatórios finais e aplica a **assinatura digital criptográfica PAdES (ISO 32000)** via **pyHanko**.
+
+---
+
+## Arquitetura e Tecnologias
+
+- **Backend**: Python 3.12, Flask 3.0 (Application Factory), SQLAlchemy, Flask-Migrate.
+- **Banco de Dados**: SQLite (`backend/instance/estagify.db`) / PostgreSQL.
+- **Assinatura Digital**: **pyHanko** (PAdES / ISO 32000-1) + **cryptography** (Certificados X.509 A1 PKCS#12) + **Pillow** (Carimbo visual com imagem da rubrica).
+- **Geração de PDFs**: ReportLab com layout institucional e QR Code de validação.
+- **Autenticação e Segurança**: JWT (`Flask-JWT-Extended`), senhas em hash `bcrypt`, controle de acesso RBAC e `Flask-Limiter`.
+- **Painel Administrativo**: Flask-Admin.
+- **Documentação de API**: Swagger/OpenAPI via Flasgger.
+
+---
+
+## Como Executar o Projeto
+
+```bash
+# 1. Acesse o diretório estagify
+cd estagify
+
+# 2. Instale as dependências
+pip install -r requirements.txt
+
+# 3. Inicialize o banco de dados SQLite
+flask --app run db upgrade
+
+# 4. Inicie o servidor Flask
+python run.py
+```
+
+Acesse a aplicação em `http://localhost:5001`.
+
+Para mais detalhes sobre endpoints, modelos de dados e a arquitetura de assinatura criptográfica, consulte a [Documentação do Backend].
+
+---
+
+## Sistema de Assinatura Digital Nativa (pyHanko)
+
+O Estagify conta com um motor de assinatura digital **100% local**, eliminando a dependência de serviços pagos de terceiros:
+- **Conformidade PAdES**: Garantia de integridade e não repúdio legal.
+- **Assinaturas Incrementais**: Suporte ao fluxo tripartite (Aluno → Supervisor → Escola) no mesmo PDF sem quebrar assinaturas anteriores.
+- **Carimbo Visual**: Fusão da rubrica gráfica com o selo criptográfico X.509.
+- **Validação Pública por QR Code**: Verificação instantânea da autenticidade do PDF através da leitura do QR Code impresso no rodapé.
+
+---
+
 ## Colaboradores
 
 <div align="center">
