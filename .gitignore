@@ -18,12 +18,12 @@ instance/
 *.db
 *.sqlite
 *.sqlite3
-backend/instance/
+estagify/instance/
 
 # Uploads e PDFs gerados
-backend/instance/uploads/
-backend/instance/pdfs/
-backend/instance/certs/
+estagify/instance/uploads/
+estagify/instance/pdfs/
+estagify/instance/certs/
 
 # IDEs e Editores
 .vscode/
