@@ -1,0 +1,152 @@
+<div class="page" id="page-school">
+  <div style="display:flex;flex:1">
+    <aside class="dash-sidebar" style="background:var(--navy)">
+      <div class="dash-logo">
+        <div class="navbar-brand-wrap" style="text-decoration:none;cursor:pointer" onclick="logout()">
+          <div class="logo-mark" style="width:34px;height:34px;font-size:16px;background:var(--blue)">E</div>
+          <span class="brand-name" style="color:#fff;font-size:19px">Esta<span style="color:var(--blue)">gify</span></span>
+        </div>
+      </div>
+      <div class="dash-user">
+        <div id="school-user-avatar" style="width:36px;height:36px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0">AL</div>
+        <div><div class="dash-user-name" id="school-user-name">Ana Lima</div><div class="dash-user-role" id="school-user-role">Coordenadora · ETEC VAV</div></div>
+      </div>
+      <div style="margin-top:20px">
+        <div class="dash-nav-section">Administração</div>
+        <a class="dash-nav-item active" onclick="showSchoolSection('overview')"><i class="bi bi-grid-fill"></i> Painel geral</a>
+        <a class="dash-nav-item" onclick="showSchoolSection('audit')"><i class="bi bi-search"></i> Auditoria</a>
+        <a class="dash-nav-item" onclick="showSchoolSection('signature')"><i class="bi bi-pen-fill"></i> Assinatura digital</a>
+        <a class="dash-nav-item" onclick="showSchoolSection('deadlines')"><i class="bi bi-calendar-check-fill"></i> Prazos</a>
+        <a class="dash-nav-item" onclick="showSchoolSection('logs')"><i class="bi bi-journal-text"></i> Logs</a>
+        <a class="dash-nav-item" onclick="logout()"><i class="bi bi-box-arrow-left"></i> Sair</a>
+      </div>
+    </aside>
+    <div class="dash-main d-flex flex-column flex-grow-1">
+      <div class="dash-topbar">
+        <div>
+          <div style="font-family:var(--font-head);font-weight:700;font-size:18px;color:var(--navy)" id="school-section-title">Painel Geral</div>
+          <div style="font-size:13px;color:var(--muted)" id="school-topbar-name">ETEC Vasco Antônio Venchiarutti</div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <div style="position:relative;cursor:pointer" onclick="showSchoolSection('deadlines')"><i class="bi bi-bell-fill" style="font-size:20px;color:var(--muted)"></i><div class="notif-dot"></div></div>
+          <div id="school-topbar-avatar" onclick="showSchoolSection('overview')" style="width:36px;height:36px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;cursor:pointer">AL</div>
+        </div>
+      </div>
+      <div class="dash-content">
+
+        <!-- VISAO GERAL ESCOLA -->
+        <div id="school-overview">
+          <div class="row g-3 mb-4">
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon blue"><i class="bi bi-mortarboard-fill"></i></div><div class="kpi-num" id="school-kpi-students">0</div><div class="kpi-label">Alunos em estágio</div><div class="kpi-delta up"><i class="bi bi-arrow-up-short"></i> Cadastrados</div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon orange"><i class="bi bi-clock-history"></i></div><div class="kpi-num" id="school-kpi-pending">0</div><div class="kpi-label">Aprovações pendentes</div><div class="kpi-delta down"><i class="bi bi-exclamation-circle"></i> Requer ação</div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon green"><i class="bi bi-building-fill"></i></div><div class="kpi-num" id="school-kpi-companies">0</div><div class="kpi-label">Empresas parceiras</div><div class="kpi-delta up"><i class="bi bi-arrow-up-short"></i> Vinculadas</div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon blue"><i class="bi bi-patch-check-fill"></i></div><div class="kpi-num" id="school-kpi-signed">0</div><div class="kpi-label">Relatórios assinados</div><div class="kpi-delta up"><i class="bi bi-check2"></i> Homologados</div></div></div>
+          </div>
+
+          <!-- Charts row -->
+          <div class="row g-4 mb-4">
+            <div class="col-md-7">
+              <div class="card-section h-100">
+                <div class="card-section-head"><h5>Status geral dos estágios</h5></div>
+                <div style="padding:24px">
+                  <div style="display:flex;flex-direction:column;gap:12px">
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:600;color:var(--success)">Concluídos</span><span style="font-weight:700" id="school-pct-completed">0%</span></div>
+                      <div style="height:12px;background:var(--light-bg);border-radius:100px;overflow:hidden"><div id="school-bar-completed" style="height:100%;width:0%;background:var(--success);border-radius:100px;transition:width .5s"></div></div>
+                    </div>
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:600;color:var(--sky)">Em andamento</span><span style="font-weight:700" id="school-pct-active">0%</span></div>
+                      <div style="height:12px;background:var(--light-bg);border-radius:100px;overflow:hidden"><div id="school-bar-active" style="height:100%;width:0%;background:var(--sky);border-radius:100px;transition:width .5s"></div></div>
+                    </div>
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="font-weight:600;color:var(--warning)">Pendentes de aprovação</span><span style="font-weight:700" id="school-pct-pending">0%</span></div>
+                      <div style="height:12px;background:var(--light-bg);border-radius:100px;overflow:hidden"><div id="school-bar-pending" style="height:100%;width:0%;background:var(--warning);border-radius:100px;transition:width .5s"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-5">
+              <div class="card-section h-100">
+                <div class="card-section-head"><h5>Aprovações pendentes</h5><button class="btn-primary-sm" onclick="showSchoolSection('audit')" style="font-size:12px;padding:5px 12px">Ver todos</button></div>
+                <div id="school-overview-pending-list">
+                  <div style="text-align:center;color:var(--muted);padding:24px">Nenhuma pendência para a escola.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- AUDITORIA DA ESCOLA -->
+        <div id="school-audit" style="display:none">
+          <h4 style="font-weight:800;color:var(--navy);margin-bottom:24px">Auditoria de relatórios</h4>
+          <div class="card-section">
+            <div class="card-section-head">
+              <h5>Todos os relatórios</h5>
+              <div style="display:flex;gap:8px">
+                <select id="school-audit-status" onchange="filterSchoolReports()" class="auth-form-input" style="padding:8px 12px;font-size:13px;width:auto">
+                  <option value="">Todos os status</option>
+                  <option value="signed">Assinados / Homologados</option>
+                  <option value="company_approved">Aprovados pela Empresa (Aguardando Escola)</option>
+                  <option value="sent">Aguardando Empresa</option>
+                  <option value="school_rejected">Em Revisão</option>
+                </select>
+                <input id="school-audit-search" oninput="filterSchoolReports()" class="auth-form-input" placeholder="Buscar aluno ou RM..." style="padding:8px 12px;font-size:13px;width:auto">
+              </div>
+            </div>
+            <table class="table-custom">
+              <thead><tr><th>Aluno</th><th>Empresa</th><th>Período</th><th>Empresa</th><th>Escola</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody id="school-audit-tbody">
+                <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">Carregando relatórios...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ASSINATURA DA ESCOLA -->
+        <div id="school-signature" style="display:none">
+          <div style="max-width:760px">
+            <h4 style="font-weight:800;color:var(--navy);margin-bottom:8px">Assinatura Digital Institucional com Certificado A1</h4>
+            <p style="color:var(--muted);font-size:14px;margin-bottom:28px">Homologue e assine digitalmente os relatórios validados pela empresa. A assinatura criptográfica garante a autenticidade e validade jurídica do documento (PAdES).</p>
+            <div class="card-section">
+              <div class="card-section-head"><h5>Relatórios aguardando validação institucional</h5></div>
+              <div id="school-signature-list" style="padding:24px;display:flex;flex-direction:column;gap:16px">
+                <div style="text-align:center;color:var(--muted);padding:24px">Nenhum relatório aguardando homologação no momento.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- LOGS -->
+        <div id="school-logs" style="display:none">
+          <h4 style="font-weight:800;color:var(--navy);margin-bottom:24px">Log de Auditoria e Ações</h4>
+          <div class="card-section">
+            <div id="school-logs-container" style="padding:0">
+              <div style="padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;font-size:14px">
+                <span style="width:140px;font-size:12px;color:var(--muted);flex-shrink:0">Agora</span>
+                <span class="status-badge approved" style="flex-shrink:0">SISTEMA</span>
+                <span>Plataforma conectada e sincronizada com a base de dados central.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRAZOS -->
+        <div id="school-deadlines" style="display:none">
+          <h4 style="font-weight:800;color:var(--navy);margin-bottom:24px">Controle de Prazos</h4>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="card-section">
+                <div class="card-section-head"><h5>Próximos prazos de entrega</h5></div>
+                <div>
+                  <div class="notif-item"><div class="notif-icon" style="background:#FEF2F2;color:var(--danger)"><i class="bi bi-calendar-x-fill"></i></div><div><div class="notif-text"><strong>Entrega de relatórios mensais</strong></div><div class="notif-time">Fechamento do mês vigente</div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

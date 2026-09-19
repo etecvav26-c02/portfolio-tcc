@@ -1,0 +1,79 @@
+<div class="page" id="page-company">
+  <div style="display:flex;flex:1">
+    <aside class="dash-sidebar">
+      <div class="dash-logo">
+        <div class="navbar-brand-wrap" style="text-decoration:none;cursor:pointer" onclick="logout()">
+          <div class="logo-mark" style="width:34px;height:34px;font-size:16px">E</div>
+          <span class="brand-name" style="color:#fff;font-size:19px">Esta<span>gify</span></span>
+        </div>
+      </div>
+      <div class="dash-user">
+        <div id="company-user-avatar" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--success),var(--mint));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0">CP</div>
+        <div>
+          <div class="dash-user-name" id="company-user-name">Carlos Pereira</div>
+          <div class="dash-user-role" id="company-user-role">Supervisor · Empresa</div>
+        </div>
+      </div>
+      <div style="margin-top:20px">
+        <div class="dash-nav-section">Principal</div>
+        <a class="dash-nav-item active" onclick="showCompanySection('overview')"><i class="bi bi-grid-fill"></i> Dashboard</a>
+        <a class="dash-nav-item" onclick="showCompanySection('pending')"><i class="bi bi-inbox-fill"></i> Fila de aprovação <span id="company-pending-badge" style="background:var(--warning);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;margin-left:auto">0</span></a>
+        <a class="dash-nav-item" onclick="showCompanySection('interns')"><i class="bi bi-people-fill"></i> Estagiários</a>
+        <a class="dash-nav-item" onclick="logout()"><i class="bi bi-box-arrow-left"></i> Sair</a>
+      </div>
+    </aside>
+    <div class="dash-main d-flex flex-column flex-grow-1">
+      <div class="dash-topbar">
+        <div>
+          <div style="font-family:var(--font-head);font-weight:700;font-size:18px;color:var(--navy)" id="company-section-title">Dashboard</div>
+          <div style="font-size:13px;color:var(--muted)" id="company-topbar-name">TechCorp Sistemas Ltda.</div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <div id="company-topbar-avatar" onclick="showCompanySection('overview')" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--success),var(--mint));display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;cursor:pointer">CP</div>
+        </div>
+      </div>
+      <div class="dash-content">
+
+        <!-- VISAO GERAL EMPRESA -->
+        <div id="company-overview">
+          <div class="row g-3 mb-4">
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon blue"><i class="bi bi-people-fill"></i></div><div class="kpi-num" id="company-kpi-interns">0</div><div class="kpi-label">Estagiários ativos</div><div class="kpi-delta up"><i class="bi bi-arrow-up-short"></i> Cadastrados</div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon orange"><i class="bi bi-inbox-fill"></i></div><div class="kpi-num" id="company-kpi-pending">0</div><div class="kpi-label">Relatórios pendentes</div><div class="kpi-delta down"><i class="bi bi-exclamation-circle"></i> Requer aprovação</div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon green"><i class="bi bi-file-earmark-check-fill"></i></div><div class="kpi-num" id="company-kpi-approved">0</div><div class="kpi-label">Aprovados</div><div class="kpi-delta up"><i class="bi bi-arrow-up-short"></i> Pela empresa</div></div></div>
+            <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon blue"><i class="bi bi-pen-fill"></i></div><div class="kpi-num" id="company-kpi-signatures">0</div><div class="kpi-label">Finalizados</div><div class="kpi-delta up"><i class="bi bi-check2"></i> Homologados</div></div></div>
+          </div>
+          <div class="card-section mb-4">
+            <div class="card-section-head"><h5>Relatórios para aprovação</h5><button class="btn-primary-sm" onclick="showCompanySection('pending')">Ver todos</button></div>
+            <table class="table-custom">
+              <thead><tr><th>Aluno</th><th>Período</th><th>Horas</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody id="company-recent-reports-tbody">
+                <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">Nenhum relatório pendente.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- PENDENTES EMPRESA -->
+        <div id="company-pending" style="display:none">
+          <h4 style="font-weight:800;color:var(--navy);margin-bottom:24px">Fila de aprovação</h4>
+          <div id="company-pending-list" style="display:flex;flex-direction:column;gap:16px">
+            <div style="text-align:center;color:var(--muted);padding:30px;background:#fff;border-radius:12px;border:1.5px solid var(--border)">
+              Nenhum relatório aguardando aprovação no momento.
+            </div>
+          </div>
+        </div>
+
+        <!-- ESTAGIARIOS DA EMPRESA -->
+        <div id="company-interns" style="display:none">
+          <h4 style="font-weight:800;color:var(--navy);margin-bottom:24px">Estagiários Vinculados</h4>
+          <div class="row g-3" id="company-interns-list">
+            <div class="col-12" style="text-align:center;color:var(--muted);padding:30px">
+              Carregando estagiários...
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

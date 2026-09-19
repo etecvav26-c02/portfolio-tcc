@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estagify — Plataforma de Gestão de Estágios</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="toast-container" id="toastCt"></div>
+
+  {% include 'components/landing.html' %}
+  {% include 'components/auth.html' %}
+  {% include 'components/student.html' %}
+  {% include 'components/company.html' %}
+  {% include 'components/school.html' %}
+  <!-- Modal de Visualização de PDF Integrado -->
+  <div id="pdf-viewer-modal" class="pdf-modal-backdrop" style="display:none">
+    <div class="pdf-modal-container">
+      <div class="pdf-modal-header">
+        <div>
+          <h5 id="pdf-viewer-title" style="font-weight:800;color:var(--navy);margin:0;font-size:16px">Visualização do Relatório</h5>
+          <div style="font-size:12px;color:var(--muted)">Documento oficial com formatação da instituição</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <button id="pdf-viewer-download" class="btn-primary-sm" style="font-size:13px;padding:6px 14px"><i class="bi bi-download me-1"></i> Baixar PDF</button>
+          <button class="btn-outline-custom" onclick="closePdfViewer()" style="padding:6px 12px;font-size:14px" title="Fechar"><i class="bi bi-x-lg"></i></button>
+        </div>
+      </div>
+      <div class="pdf-modal-body">
+        <div id="pdf-viewer-loading" style="display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:12px;color:#fff">
+          <div class="spinner-border text-light" role="status"></div>
+          <div>Carregando documento oficial...</div>
+        </div>
+        <iframe id="pdf-viewer-frame" style="width:100%;height:100%;border:none;display:none"></iframe>
+      </div>
+
+      <!-- Painel de Ações / Assinatura do PDF -->
+      <div id="pdf-viewer-footer" class="pdf-modal-footer" style="display:none">
+        <div id="pdf-sign-inputs" style="display:none">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:8px">
+            <div>
+              <label class="form-label-custom" id="pdf-signer-name-label" style="font-size:11px;margin-bottom:2px">Nome do Signatário</label>
+              <input id="pdf-signer-name" class="auth-form-input" type="text" style="padding:8px 10px;font-size:12px">
+            </div>
+            <div>
+              <label class="form-label-custom" id="pdf-signer-cpf-label" style="font-size:11px;margin-bottom:2px">CPF / Documento</label>
+              <input id="pdf-signer-cpf" class="auth-form-input" type="text" placeholder="000.000.000-00" style="padding:8px 10px;font-size:12px">
+            </div>
+            <div>
+              <label class="form-label-custom" id="pdf-signer-role-label" style="font-size:11px;margin-bottom:2px">Cargo / Função</label>
+              <input id="pdf-signer-role" class="auth-form-input" type="text" style="padding:8px 10px;font-size:12px">
+            </div>
+          </div>
+          <div style="margin-bottom:8px">
+            <label class="form-label-custom" style="font-size:11px;margin-bottom:2px">Parecer / Observações (Opcional)</label>
+            <input id="pdf-signer-notes" class="auth-form-input" type="text" placeholder="Adicione observações ou apontamentos sobre o estágio..." style="padding:8px 10px;font-size:12px">
+          </div>
+          <div class="sig-declaration-box" style="margin-top:4px;margin-bottom:4px;padding:8px 12px">
+            <input type="checkbox" id="pdf-signer-confirm">
+            <label for="pdf-signer-confirm" id="pdf-signer-confirm-text" style="font-size:12px;margin:0;cursor:pointer;line-height:1.4">
+              Declaro sob as penas da lei que consultei o relatório em PDF acima e atesto a veracidade das atividades e cumprimento de carga horária.
+            </label>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <div id="pdf-footer-status-text" style="font-size:12px;color:var(--muted)">
+            <i class="bi bi-shield-lock-fill text-success me-1"></i> Documento protegido e certificado via Estagify PKI.
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <button id="pdf-btn-reject" class="btn-danger-sm" style="display:none;padding:8px 14px;font-size:13px" onclick="handlePdfRejectAction()">
+              <i class="bi bi-x-circle me-1"></i> Solicitar Correção
+            </button>
+            <button id="pdf-btn-sign" class="btn-success-sm" style="display:none;padding:8px 18px;font-size:13px" onclick="handlePdfSignAction()">
+              <i class="bi bi-pen-fill me-1"></i> Assinar Digitalmente
+            </button>
+            <button class="btn-outline-custom" onclick="closePdfViewer()" style="padding:8px 14px;font-size:13px">
+              Fechar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
