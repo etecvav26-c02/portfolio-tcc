@@ -22,8 +22,8 @@ O **Estagify** desburocratiza e digitaliza todo o fluxo de acompanhamento de est
 ## Arquitetura e Tecnologias
 
 - **Backend**: Python 3.12, Flask 3.0 (Application Factory), SQLAlchemy, Flask-Migrate.
-- **Banco de Dados**: SQLite (`backend/instance/estagify.db`) / PostgreSQL.
-- **Assinatura Digital**: **pyHanko** (PAdES / ISO 32000-1) + **cryptography** (Certificados X.509 A1 PKCS#12) + **Pillow** (Carimbo visual com imagem da rubrica).
+- **Banco de Dados**: SQLite (`estagify/instance/estagify.db`).
+- **Assinatura Digital**: **pyHanko** (PAdES / ISO 32000-1) + **cryptography** (Certificados X.509 A1 PKCS#12) + **Pillow** (QR Code).
 - **Geração de PDFs**: ReportLab com layout institucional e QR Code de validação.
 - **Autenticação e Segurança**: JWT (`Flask-JWT-Extended`), senhas em hash `bcrypt`, controle de acesso RBAC e `Flask-Limiter`.
 - **Painel Administrativo**: Flask-Admin.
@@ -34,22 +34,34 @@ O **Estagify** desburocratiza e digitaliza todo o fluxo de acompanhamento de est
 ## Como Executar o Projeto
 
 ```bash
-# 1. Acesse o diretório estagify
+# 1. Clone e acesse o diretório do Estagify
 cd estagify
 
-# 2. Instale as dependências
+# 2. Crie e ative o ambiente virtual (opcional)
+python -m venv .venv
+.venv\Scripts\Activate.ps1   # No Windows
+
+# 3. Instale as dependências
 pip install -r requirements.txt
 
-# 3. Inicialize o banco de dados SQLite
+# 4. Configure variáveis de ambiente
+cp .env.example .env
+# Configure SECRET_KEY, JWT_SECRET_KEY, PYHANKO_PASSPHRASE no arquivo .env se necessário
+
+# 5. Crie o banco SQLite e aplique migrações
+flask --app run db init
+flask --app run db migrate -m "Initial migration"
 flask --app run db upgrade
 
-# 4. Inicie o servidor Flask
+# 6. Inicie o servidor
 python run.py
 ```
 
-Acesse a aplicação em `http://localhost:5001`.
+A aplicação estará disponível em `http://localhost:5001`.
+- **Documentação Swagger**: `http://localhost:5001/apidocs`
+- **Painel Admin**: `http://localhost:5001/admin`
 
-Para mais detalhes sobre endpoints, modelos de dados e a arquitetura de assinatura criptográfica, consulte a [Documentação do Backend].
+Para mais detalhes sobre endpoints, modelos de dados e a arquitetura de assinatura criptográfica, consulte a [Documentação do Projeto].
 
 ---
 
@@ -58,7 +70,7 @@ Para mais detalhes sobre endpoints, modelos de dados e a arquitetura de assinatu
 O Estagify conta com um motor de assinatura digital **100% local**, eliminando a dependência de serviços pagos de terceiros:
 - **Conformidade PAdES**: Garantia de integridade e não repúdio legal.
 - **Assinaturas Incrementais**: Suporte ao fluxo tripartite (Aluno → Supervisor → Escola) no mesmo PDF sem quebrar assinaturas anteriores.
-- **Carimbo Visual**: Fusão da rubrica gráfica com o selo criptográfico X.509.
+- **Carimbo**: Fusão dos dados individuais com o selo criptográfico X.509.
 - **Validação Pública por QR Code**: Verificação instantânea da autenticidade do PDF através da leitura do QR Code impresso no rodapé.
 
 ---
