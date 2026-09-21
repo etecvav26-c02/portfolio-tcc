@@ -1,26 +1,22 @@
 > [!IMPORTANT]
 > O presente repositório é referente a um trabalho desenvolvido sob a disciplina de Trabalho de Conclusão de Curso (TCC), no curso técnico em Desenvolvimento de Sistemas.
 
-# Estagify
+## Estagify
 O sistema aqui desenvolvido, _Estagify,_ tem por fim digitalizar e centralizar o processo de registro e acompanhamento de estágios curriculares.
 
 Atualmente, a instituição conta com um fluxo de validação de estágios inteiramente em papel, concentrado em uma única pessoa responsável pela gestão administrativa — que, no entanto, não possui autonomia para autorizar os registros. A validação formal depende exclusivamente da assinatura do diretor, o que torna o processo suscetível a atrasos consideráveis: nem sempre o diretor se encontra na escola, e não há mecanismo alternativo que permita dar continuidade à aprovação em sua ausência.
 
 Esse gargalo afeta diretamente alunos estagiários, professores orientadores e empresas parceiras. Diários preenchidos corretamente aguardam validação por tempo indeterminado; documentos se perdem ou chegam rasurados; e a ausência de rastreabilidade impede qualquer auditoria sobre o histórico do processo. O que deveria ser uma formalidade torna-se, na prática, um obstáculo recorrente à conclusão regular dos estágios.
 
+## Introdução
 ---
-
-## Visão Geral
-
 O **Estagify** desburocratiza e digitaliza todo o fluxo de acompanhamento de estágios curriculares entre os três pilares do processo:
 1. **Aluno (Estagiário)**: Cadastra o estágio, preenche diários de bordo e envia relatórios.
 2. **Empresa (Supervisor)**: Avalia o desempenho do estagiário e aprova relatórios com rubrica visual.
 3. **Instituição de Ensino (Escola/Coordenador)**: Homologa os termos de estágio, aprova relatórios finais e aplica a **assinatura digital criptográfica PAdES (ISO 32000)** via **pyHanko**.
 
+## Arquitetura e _tech stack_
 ---
-
-## Arquitetura e Tecnologias
-
 - **Backend**: Python 3.12, Flask 3.0 (Application Factory), SQLAlchemy, Flask-Migrate.
 - **Banco de Dados**: SQLite (`estagify/instance/estagify.db`).
 - **Assinatura Digital**: **pyHanko** (PAdES / ISO 32000-1) + **cryptography** (Certificados X.509 A1 PKCS#12) + **Pillow** (QR Code).
@@ -29,10 +25,8 @@ O **Estagify** desburocratiza e digitaliza todo o fluxo de acompanhamento de est
 - **Painel Administrativo**: Flask-Admin.
 - **Documentação de API**: Swagger/OpenAPI via Flasgger.
 
+## Instalação
 ---
-
-## Como Executar o Projeto
-
 ```bash
 # 1. Clone e acesse o diretório do Estagify
 cd estagify
@@ -63,20 +57,20 @@ A aplicação estará disponível em `http://localhost:5001`.
 
 Para mais detalhes sobre endpoints, modelos de dados e a arquitetura de assinatura criptográfica, consulte a [Documentação do Projeto].
 
+## Sistema de assinatura digital nativa (pyHanko)
 ---
-
-## Sistema de Assinatura Digital Nativa (pyHanko)
-
 O Estagify conta com um motor de assinatura digital **100% local**, eliminando a dependência de serviços pagos de terceiros:
 - **Conformidade PAdES**: Garantia de integridade e não repúdio legal.
 - **Assinaturas Incrementais**: Suporte ao fluxo tripartite (Aluno → Supervisor → Escola) no mesmo PDF sem quebrar assinaturas anteriores.
 - **Carimbo**: Fusão dos dados individuais com o selo criptográfico X.509.
 - **Validação Pública por QR Code**: Verificação instantânea da autenticidade do PDF através da leitura do QR Code impresso no rodapé.
 
+## Declaração de uso de inteligência artificial
 ---
+O presente projeto fez uso do Claude Sonnet 4.6, Gemini versões 3.1 Pro e 3.8 Flash, e do NotebookLM, a fim de auxiliar no desenvolvimento da plataforma, contribuindo para a revisão de código e comparação de possíveis soluções. O código foi integralmente analisado, verificado e testado pelos alunos.
 
 ## Colaboradores
-
+---
 <div align="center">
 
 | [<img src="https://github.com/seczaple.png" width="100">](https://github.com/seczaple) | [<img src="https://github.com/hepatoscopist.png" width="100">](https://github.com/hepatoscopist) | [<img src="https://github.com/Lucenalitz.png" width="100">](https://github.com/Lucenalitz) |
