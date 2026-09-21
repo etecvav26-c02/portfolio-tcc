@@ -2,19 +2,19 @@
 > O presente repositório é referente a um trabalho desenvolvido sob a disciplina de Trabalho de Conclusão de Curso (TCC), no curso técnico em Desenvolvimento de Sistemas.
 
 ## Estagify
-O sistema aqui desenvolvido, _Estagify,_ tem por fim digitalizar e centralizar o processo de registro e acompanhamento de estágios curriculares.
+O sistema aqui desenvolvido, *Estagify,* tem por fim digitalizar e centralizar o processo de registro e acompanhamento de estágios curriculares.
 
-Atualmente, a instituição conta com um fluxo de validação de estágios inteiramente em papel, concentrado em uma única pessoa responsável pela gestão administrativa — que, no entanto, não possui autonomia para autorizar os registros. A validação formal depende exclusivamente da assinatura do diretor, o que torna o processo suscetível a atrasos consideráveis: nem sempre o diretor se encontra na escola, e não há mecanismo alternativo que permita dar continuidade à aprovação em sua ausência.
+Atualmente, nossa instituição conta com um fluxo de validação de estágios inteiramente em papel, concentrado em uma única pessoa responsável pela gestão administrativa — que, no entanto, não possui autonomia para autorizar os registros. A validação formal depende exclusivamente da assinatura do diretor, o que torna o processo suscetível a atrasos consideráveis: nem sempre o diretor se encontra na escola, e não há mecanismo alternativo que permita dar continuidade à aprovação em sua ausência.
 
-Esse gargalo afeta diretamente alunos estagiários, professores orientadores e empresas parceiras. Diários preenchidos corretamente aguardam validação por tempo indeterminado; documentos se perdem ou chegam rasurados; e a ausência de rastreabilidade impede qualquer auditoria sobre o histórico do processo. O que deveria ser uma formalidade torna-se, na prática, um obstáculo recorrente à conclusão regular dos estágios.
+Esse gargalo afeta diretamente alunos estagiários, empresas parceiras e a instituição escolar. Relatórios preenchidos corretamente aguardam validação por tempo indeterminado; documentos se perdem ou chegam rasurados; e a ausência de rastreabilidade impede qualquer auditoria sobre o histórico do processo. O que deveria ser uma formalidade torna-se, na prática, um obstáculo recorrente à conclusão regular dos estágios.
 
 ## Introdução
 O **Estagify** desburocratiza e digitaliza todo o fluxo de acompanhamento de estágios curriculares entre os três pilares do processo:
-1. **Aluno (Estagiário)**: Cadastra o estágio, preenche diários de bordo e envia relatórios.
+1. **Aluno (Estagiário)**: Cadastra o estágio, preenche e envia relatórios.
 2. **Empresa (Supervisor)**: Avalia o desempenho do estagiário e aprova relatórios com rubrica visual.
 3. **Instituição de Ensino (Escola/Coordenador)**: Homologa os termos de estágio, aprova relatórios finais e aplica a **assinatura digital criptográfica PAdES (ISO 32000)** via **pyHanko**.
 
-## Arquitetura e _tech stack_
+## Arquitetura e *tech stack*
 - **Backend**: Python 3.12, Flask 3.0 (Application Factory), SQLAlchemy, Flask-Migrate.
 - **Banco de Dados**: SQLite (`estagify/instance/estagify.db`).
 - **Assinatura Digital**: **pyHanko** (PAdES / ISO 32000-1) + **cryptography** (Certificados X.509 A1 PKCS#12) + **Pillow** (QR Code).
