@@ -62,7 +62,7 @@ O Estagify conta com um motor de assinatura digital **100% local**, eliminando a
 - **Validação Pública por QR Code**: Verificação instantânea da autenticidade do PDF através da leitura do QR Code impresso no rodapé.
 
 ## Declaração de uso de inteligência artificial
-O presente projeto fez uso do Claude Sonnet 4.6, Gemini versões 3.1 Pro e 3.8 Flash, NotebookLM e do GitHub Copilot para nomeação de *commits*, a fim de auxiliar no desenvolvimento e na documentação da plataforma, contribuindo para a revisão de código e comparação de possíveis soluções. O código foi integralmente analisado, verificado e testado pelos alunos.
+O presente projeto fez uso do Claude Sonnet 4.6, Gemini versões 3.1 Pro e 3.8 Flash, NotebookLM e do GitHub Copilot para nomeação de *commits*, a fim de auxiliar no desenvolvimento e na documentação da plataforma, revisão de código e comparação de possíveis soluções. O código foi integralmente analisado, verificado e testado pelos alunos.
 
 | Ferramenta                 | Etapa           | Finalidade                                      | Validação                               |
 | -------------------------- | --------------- | ----------------------------------------------- | --------------------------------------- |
