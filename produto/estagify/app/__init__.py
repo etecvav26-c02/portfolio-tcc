@@ -42,24 +42,47 @@ def create_app(config_object=None):
     CORS(app, origins="*", supports_credentials=True)
 
     # Login manager (for Jinja2 session-based auth)
-    login_manager.login_view = "auth.login"
+    login_manager.login_view = "main.login_page"
     login_manager.init_app(app)
 
     # Swagger
     Swagger(app, template={
         "swagger": "2.0",
         "info": {
-            "title": "Estagify API",
-            "description": "API REST para gestão de estágios curriculares",
-            "version": "1.0.0",
-            "contact": {"name": "Equipe Estagify"}
+            "title": "Estagify API - Sistema de Gestão de Estágios",
+            "description": (
+                "Documentação técnica e interativa da API REST do Estagify.\n\n"
+                "O Estagify gerencia todo o fluxo de estágios curriculares em conformidade com a "
+                "Lei Federal nº 11.788/2008, contemplando cadastro institucional, relatórios periódicos, "
+                "fluxo de aprovação em três níveis (Aluno, Empresa e Escola) e assinatura digital com "
+                "garantia de integridade criptográfica (PAdES / SHA-256 / QR Code).\n\n"
+                "**Autenticação:** Para testar endpoints protegidos, faça login em `/api/auth/login`, "
+                "copie o `access_token` e clique no botão **Authorize** informando: `Bearer <seu_token>`."
+            ),
+            "version": "2.0.0",
+            "contact": {
+                "name": "Equipe de Desenvolvimento Estagify - TCC",
+                "email": "suporte@estagify.com.br"
+            },
+            "license": {
+                "name": "Projeto Acadêmico - ETEC / CPS"
+            }
         },
+        "tags": [
+            {"name": "Auth", "description": "Autenticação, controle de sessão JWT e recuperação de senha"},
+            {"name": "Relatórios", "description": "Criação, edição, tramitação e aprovação de relatórios de estágio"},
+            {"name": "Assinaturas & Validação", "description": "Geração PAdES, assinatura criptográfica e validação de autenticidade via QR Code"},
+            {"name": "Estágios", "description": "Gestão de termos de compromisso e status do estágio"},
+            {"name": "Empresas", "description": "Cadastro e gerenciamento de empresas conveniadas"},
+            {"name": "Instituições", "description": "Gestão de escolas, cursos e responsáveis acadêmicos"},
+            {"name": "Usuários", "description": "Gerenciamento de contas e perfis de acesso"}
+        ],
         "securityDefinitions": {
             "Bearer": {
                 "type": "apiKey",
                 "name": "Authorization",
                 "in": "header",
-                "description": "JWT Token. Exemplo: Bearer <token>"
+                "description": "Token JWT. Exemplo de uso: `Bearer eyJhbGciOi...`"
             }
         },
     })
@@ -96,6 +119,15 @@ def create_app(config_object=None):
     except Exception:
         # Views package may not yet exist during incremental migration
         pass
+
+    # Cabeçalhos HTTP de Segurança (OWASP Security Headers)
+    @app.after_request
+    def set_security_headers(response):
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "SAMEORIGIN"
+        response.headers["X-XSS-Protection"] = "1; mode=block"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        return response
 
     # Tratamento de erros globais
     @app.errorhandler(404)
