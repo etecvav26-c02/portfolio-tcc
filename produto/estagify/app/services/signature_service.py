@@ -29,6 +29,37 @@ def _fmt(d):
     return str(d)
 
 
+def resolve_pdf_path(pdf_path: str) -> str:
+    """
+    Resolve dinamicamente o caminho do PDF no disco, mesmo que tenha sido
+    movido para subdiretórios (ex: Teste6, Testes5) ou gerado em outro caminho base.
+    """
+    if not pdf_path:
+        return ""
+    if os.path.exists(pdf_path):
+        return pdf_path
+
+    fname = os.path.basename(pdf_path)
+    if not fname:
+        return ""
+
+    try:
+        base = current_app.config.get("PDF_FOLDER", "instance/pdfs")
+    except Exception:
+        base = "instance/pdfs"
+
+    direct = os.path.join(base, fname)
+    if os.path.exists(direct):
+        return direct
+
+    if os.path.exists(base):
+        for root, _, files in os.walk(base):
+            if fname in files:
+                return os.path.join(root, fname)
+
+    return pdf_path
+
+
 def _build_report_data(report: Report, doc_hash: str = "") -> dict:
     """Monta o dict completo para o PDFGenerator a partir de um Report."""
     internship: Internship = report.internship
@@ -385,6 +416,16 @@ def generate_and_sign_report(report_id: str, actor_id: str = None) -> Signature:
         passphrase=passphrase
     )
 
+    # Calcula hash real e definitivo do documento assinado gerado pelo pyHanko
+    final_signed_hash = doc_hash
+    if os.path.exists(signed_pdf_path):
+        with open(signed_pdf_path, "rb") as f:
+            final_signed_hash = hashlib.sha256(f.read()).hexdigest()
+
+    # O PDF oficial do relatório passa a ser o assinado
+    report.pdf_path        = signed_pdf_path
+    report.pdf_generated_at = utcnow()
+
     # ── Passo 5: persiste Signature ──────────────────────────────────────
     sig = Signature.query.filter_by(report_id=report_id).first()
     if not sig:
@@ -394,8 +435,8 @@ def generate_and_sign_report(report_id: str, actor_id: str = None) -> Signature:
     prefix = "RU" if report.report_type == ReportType.SINGLE else f"R{report.report_type[0].upper()}"
     doc_code = f"{prefix}-{report.id[:8].upper()}"
     sig.document_code        = doc_code
-    sig.document_hash        = doc_hash
-    sig.hmac_signature       = doc_hash[:32]
+    sig.document_hash        = final_signed_hash
+    sig.hmac_signature       = final_signed_hash[:32]
     sig.pdf_path             = signed_pdf_path
     sig.validation_url       = f"https://estagify.com.br/validar/{doc_code}"
     sig.status                = SignatureStatus.SIGNED
@@ -495,12 +536,17 @@ def generate_commitment_term(internship_id: str, actor_id: str = None) -> Signat
     )
 
     # Passo 5: persiste
+    final_signed_hash = doc_hash
+    if os.path.exists(signed_pdf_path):
+        with open(signed_pdf_path, "rb") as f:
+            final_signed_hash = hashlib.sha256(f.read()).hexdigest()
+
     doc_code = f"TC-{internship.id[:8].upper()}"
     sig = Signature( 
         internship_id   = internship.id, # type: ignore
         document_code   = doc_code, # type: ignore
-        document_hash   = doc_hash, # type: ignore
-        hmac_signature  = doc_hash[:32], # type: ignore
+        document_hash   = final_signed_hash, # type: ignore
+        hmac_signature  = final_signed_hash[:32], # type: ignore
         pdf_path        = signed_pdf_path, # type: ignore
         validation_url  = f"https://estagify.com.br/validar/{doc_code}", # type: ignore
         status          = SignatureStatus.SIGNED, # type: ignore
@@ -522,22 +568,95 @@ def generate_commitment_term(internship_id: str, actor_id: str = None) -> Signat
 # VALIDAÇÃO PÚBLICA
 # ══════════════════════════════════════════════════════════════════════════════
 def verify_document(document_code: str, document_hash: str = None) -> dict:
-    sig = Signature.query.filter_by(document_code=document_code).first()
+    code = (document_code or "").strip().upper()
+    sig = Signature.query.filter_by(document_code=code).first()
     if not sig:
-        return {"valid": False, "message": "Documento não encontrado."}
+        return {"valid": False, "message": "Documento não encontrado no sistema.", "document_code": code}
+
+    internship = sig.internship
+    report = sig.report
+    student = internship.student if internship else (report.student if report else None)
+    company = internship.company if internship else None
+    institution = internship.institution if internship else None
+
+    def _mask_cpf(val):
+        if not val:
+            return ""
+        digits = "".join(filter(str.isdigit, str(val)))
+        if len(digits) == 11:
+            return f"{digits[:3]}.***.***-{digits[-2:]}"
+        elif len(digits) == 14:
+            return f"{digits[:2]}.***.***/{digits[8:12]}-{digits[-2:]}"
+        return val[:3] + "***" if len(val) > 3 else "***"
+
+    doc_title = "Termo de Compromisso de Estágio"
+    if report:
+        types_map = {
+            "initial": "Relatório Inicial de Estágio",
+            "partial": "Relatório Parcial / Mensal de Estágio",
+            "final": "Relatório Final de Estágio",
+            "single": "Relatório de Estágio Único",
+        }
+        doc_title = types_map.get(report.report_type, f"Relatório de Estágio ({report.report_type})")
+
+    real_pdf_path = resolve_pdf_path(sig.pdf_path)
 
     result = {
-        "valid":         True,
-        "document_code": document_code,
-        "status":        sig.status,
-        "signed_at":     sig.signed_by_school_at.isoformat()
-                         if sig.signed_by_school_at else None,
+        "valid": True,
+        "document_code": code,
+        "document_type": doc_title,
+        "status": sig.status,
+        "document_hash": sig.document_hash,
+        "student_name": student.name if student else "Aluno(a)",
+        "student_cpf": _mask_cpf(student.identifier) if student else "",
+        "company_name": company.corporate_name if company else (internship.supervisor_name if internship else "Empresa Concedente"),
+        "institution_name": institution.name if institution else "Escola Técnica Estadual Vasco Antônio Venchiarutti",
+        "signed_by_student_at": sig.signed_by_student_at.strftime("%d/%m/%Y às %H:%M") if sig.signed_by_student_at else None,
+        "signed_by_company_at": sig.signed_by_company_at.strftime("%d/%m/%Y às %H:%M") if sig.signed_by_company_at else None,
+        "signed_by_school_at": sig.signed_by_school_at.strftime("%d/%m/%Y às %H:%M") if sig.signed_by_school_at else None,
+        "signed_at": sig.signed_by_school_at.isoformat() if sig.signed_by_school_at else None,
+        "created_at": sig.created_at.strftime("%d/%m/%Y às %H:%M") if sig.created_at else None,
+        "has_pdf": bool(real_pdf_path and os.path.exists(real_pdf_path)),
     }
 
-    if document_hash and sig.document_hash != document_hash:
-        result["valid"]   = False
-        result["message"] = ("Hash não confere — documento pode ter sido alterado.")
+    file_matches = True
+    if document_hash:
+        target_hash = document_hash.lower().strip()
+        matched = False
+        if sig.document_hash and sig.document_hash.lower().strip() == target_hash:
+            matched = True
+        elif real_pdf_path and os.path.exists(real_pdf_path):
+            try:
+                with open(real_pdf_path, "rb") as f:
+                    disk_hash = hashlib.sha256(f.read()).hexdigest().lower()
+                if disk_hash == target_hash:
+                    matched = True
+            except Exception:
+                pass
+        
+        # Também verifica versão pré-pyhanko se existir no mesmo diretório
+        if not matched and real_pdf_path:
+            dir_name = os.path.dirname(real_pdf_path)
+            base_name = os.path.basename(real_pdf_path).replace("signed_", "")
+            unsigned_path = os.path.join(dir_name, base_name)
+            if os.path.exists(unsigned_path):
+                try:
+                    with open(unsigned_path, "rb") as f:
+                        if hashlib.sha256(f.read()).hexdigest().lower() == target_hash:
+                            matched = True
+                except Exception:
+                    pass
+
+        if not matched:
+            result["valid"] = False
+            result["message"] = "Alerta de Integridade: O arquivo PDF enviado não confere com o documento oficial registrado (possível adulteração)."
+            file_matches = False
+
+    if not file_matches:
+        pass
+    elif sig.status != SignatureStatus.SIGNED:
+        result["message"] = "Documento em trâmite de assinatura — aguardando homologação final."
     else:
-        result["message"] = "Documento autêntico e íntegro."
+        result["message"] = "Documento autêntico, íntegro e homologado pela ETEC VAV."
 
     return result
