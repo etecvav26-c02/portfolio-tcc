@@ -1,18 +1,30 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Estagify — Plataforma de Gestão de Estágios</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Estagify — Plataforma de Gestão de Estágios</title>
+  <meta name="description"
+    content="Estagify — Plataforma digital integrada para gestão de estágios curriculares da ETEC Vasco Antônio Venchiarutti. Emissão de termos, relatórios, assinaturas digitais ICP-Brasil e validação via QR Code.">
+  <meta name="theme-color" content="#cf2e2e">
+  <meta property="og:title" content="Estagify — Gestão Inteligente de Estágios">
+  <meta property="og:description"
+    content="Plataforma oficial para alunos, empresas e instituições de ensino gerenciarem estágios com eficiência, conformidade e certificação digital.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Mulish:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-<div class="toast-container" id="toastCt"></div>
+  <div class="toast-container" id="toastCt"></div>
 
   {% include 'components/landing.html' %}
   {% include 'components/auth.html' %}
@@ -20,24 +32,34 @@
   {% include 'components/company.html' %}
   {% include 'components/school.html' %}
   <!-- Modal de Visualização de PDF Integrado -->
-  <div id="pdf-viewer-modal" class="pdf-modal-backdrop" style="display:none">
+  <div id="pdf-viewer-modal" class="pdf-modal-backdrop" style="display:none" role="dialog" aria-modal="true"
+    aria-labelledby="pdf-viewer-title">
     <div class="pdf-modal-container">
       <div class="pdf-modal-header">
         <div>
-          <h5 id="pdf-viewer-title" style="font-weight:800;color:var(--navy);margin:0;font-size:16px">Visualização do Relatório</h5>
+          <h5 id="pdf-viewer-title" style="font-weight:800;color:var(--navy);margin:0;font-size:16px">Visualização do
+            Relatório</h5>
           <div style="font-size:12px;color:var(--muted)">Documento oficial com formatação da instituição</div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px">
-          <button id="pdf-viewer-download" class="btn-primary-sm" style="font-size:13px;padding:6px 14px"><i class="bi bi-download me-1"></i> Baixar PDF</button>
-          <button class="btn-outline-custom" onclick="closePdfViewer()" style="padding:6px 12px;font-size:14px" title="Fechar"><i class="bi bi-x-lg"></i></button>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button id="pdf-viewer-fullscreen" class="btn-outline-custom" onclick="togglePdfFullscreen()"
+            style="padding:6px 12px;font-size:14px" title="Alternar tela cheia" aria-label="Alternar tela cheia">
+            <i class="bi bi-arrows-fullscreen" id="pdf-fullscreen-icon"></i>
+          </button>
+          <button id="pdf-viewer-download" class="btn-primary-sm" style="font-size:13px;padding:6px 14px"><i
+              class="bi bi-download me-1"></i> Baixar PDF</button>
+          <button class="btn-outline-custom" onclick="closePdfViewer()" style="padding:6px 12px;font-size:14px"
+            title="Fechar visualizador" aria-label="Fechar visualizador"><i class="bi bi-x-lg"></i></button>
         </div>
       </div>
       <div class="pdf-modal-body">
-        <div id="pdf-viewer-loading" style="display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:12px;color:#fff">
+        <div id="pdf-viewer-loading"
+          style="display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:12px;color:#fff">
           <div class="spinner-border text-light" role="status"></div>
           <div>Carregando documento oficial...</div>
         </div>
-        <iframe id="pdf-viewer-frame" style="width:100%;height:100%;border:none;display:none"></iframe>
+        <iframe id="pdf-viewer-frame" title="Visualizador de Relatório e Documento Oficial PDF"
+          style="width:100%;height:100%;border:none;display:none"></iframe>
       </div>
 
       <!-- Painel de Ações / Assinatura do PDF -->
@@ -45,26 +67,35 @@
         <div id="pdf-sign-inputs" style="display:none">
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:8px">
             <div>
-              <label class="form-label-custom" id="pdf-signer-name-label" style="font-size:11px;margin-bottom:2px">Nome do Signatário</label>
+              <label class="form-label-custom" id="pdf-signer-name-label" style="font-size:11px;margin-bottom:2px">Nome
+                do Signatário</label>
               <input id="pdf-signer-name" class="auth-form-input" type="text" style="padding:8px 10px;font-size:12px">
             </div>
             <div>
-              <label class="form-label-custom" id="pdf-signer-cpf-label" style="font-size:11px;margin-bottom:2px">CPF / Documento</label>
-              <input id="pdf-signer-cpf" class="auth-form-input" type="text" placeholder="000.000.000-00" style="padding:8px 10px;font-size:12px">
+              <label class="form-label-custom" id="pdf-signer-cpf-label" style="font-size:11px;margin-bottom:2px">CPF /
+                Documento</label>
+              <input id="pdf-signer-cpf" class="auth-form-input" type="text" placeholder="000.000.000-00"
+                data-mask="cpf-cnpj" maxlength="18" style="padding:8px 10px;font-size:12px">
             </div>
             <div>
-              <label class="form-label-custom" id="pdf-signer-role-label" style="font-size:11px;margin-bottom:2px">Cargo / Função</label>
+              <label class="form-label-custom" id="pdf-signer-role-label" style="font-size:11px;margin-bottom:2px">Cargo
+                / Função</label>
               <input id="pdf-signer-role" class="auth-form-input" type="text" style="padding:8px 10px;font-size:12px">
             </div>
           </div>
           <div style="margin-bottom:8px">
-            <label class="form-label-custom" style="font-size:11px;margin-bottom:2px">Parecer / Observações (Opcional)</label>
-            <input id="pdf-signer-notes" class="auth-form-input" type="text" placeholder="Adicione observações ou apontamentos sobre o estágio..." style="padding:8px 10px;font-size:12px">
+            <label class="form-label-custom" style="font-size:11px;margin-bottom:2px">Parecer / Observações
+              (Opcional)</label>
+            <input id="pdf-signer-notes" class="auth-form-input" type="text"
+              placeholder="Adicione observações ou apontamentos sobre o estágio..."
+              style="padding:8px 10px;font-size:12px">
           </div>
           <div class="sig-declaration-box" style="margin-top:4px;margin-bottom:4px;padding:8px 12px">
             <input type="checkbox" id="pdf-signer-confirm">
-            <label for="pdf-signer-confirm" id="pdf-signer-confirm-text" style="font-size:12px;margin:0;cursor:pointer;line-height:1.4">
-              Declaro sob as penas da lei que consultei o relatório em PDF acima e atesto a veracidade das atividades e cumprimento de carga horária.
+            <label for="pdf-signer-confirm" id="pdf-signer-confirm-text"
+              style="font-size:12px;margin:0;cursor:pointer;line-height:1.4">
+              Declaro sob as penas da lei que consultei o relatório em PDF acima e atesto a veracidade das atividades e
+              cumprimento de carga horária.
             </label>
           </div>
         </div>
@@ -74,10 +105,12 @@
             <i class="bi bi-shield-lock-fill text-success me-1"></i> Documento protegido e certificado via Estagify PKI.
           </div>
           <div style="display:flex;align-items:center;gap:10px">
-            <button id="pdf-btn-reject" class="btn-danger-sm" style="display:none;padding:8px 14px;font-size:13px" onclick="handlePdfRejectAction()">
+            <button id="pdf-btn-reject" class="btn-danger-sm" style="display:none;padding:8px 14px;font-size:13px"
+              onclick="handlePdfRejectAction()">
               <i class="bi bi-x-circle me-1"></i> Solicitar Correção
             </button>
-            <button id="pdf-btn-sign" class="btn-success-sm" style="display:none;padding:8px 18px;font-size:13px" onclick="handlePdfSignAction()">
+            <button id="pdf-btn-sign" class="btn-success-sm" style="display:none;padding:8px 18px;font-size:13px"
+              onclick="handlePdfSignAction()">
               <i class="bi bi-pen-fill me-1"></i> Assinar Digitalmente
             </button>
             <button class="btn-outline-custom" onclick="closePdfViewer()" style="padding:8px 14px;font-size:13px">
@@ -89,7 +122,141 @@
     </div>
   </div>
 
-<script src="{{ url_for('static', filename='js/api.js') }}"></script>
-<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <!-- Modal de Novo Vínculo de Estágio (Aluno -> Empresa) -->
+  <div id="modal-new-internship" class="pdf-modal-backdrop" style="display:none" role="dialog" aria-modal="true"
+    aria-labelledby="modal-intern-title">
+    <div class="pdf-modal-container"
+      style="max-width:680px;height:auto;max-height:92vh;display:flex;flex-direction:column">
+      <div class="pdf-modal-header">
+        <div>
+          <h5 id="modal-intern-title" style="font-weight:800;color:var(--navy);margin:0;font-size:16px">
+            <i class="bi bi-briefcase-fill text-danger me-1"></i> Solicitar Vínculo de Estágio
+          </h5>
+          <div style="font-size:12px;color:var(--muted)">Cadastre a empresa concedente e envie sua proposta de estágio
+            curricular</div>
+        </div>
+        <button class="btn-outline-custom" onclick="closeNewInternshipModal()" style="padding:6px 12px;font-size:14px"
+          title="Fechar" aria-label="Fechar"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div style="padding:24px;overflow-y:auto;flex:1">
+        <form id="form-new-internship" onsubmit="event.preventDefault(); submitNewInternship();">
+
+          <div class="form-section-title"
+            style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:6px">
+            <i class="bi bi-building me-1 text-danger"></i> 1. Empresa e Instituição de Ensino
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+            <div style="grid-column:1 / -1">
+              <label class="form-label-custom">Empresa Concedente *</label>
+              <select id="intern-company-select" class="auth-form-input" required>
+                <option value="">Carregando empresas...</option>
+              </select>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px">Selecione a empresa onde realizará o estágio
+                curricular.</div>
+            </div>
+
+            <div style="grid-column:1 / -1">
+              <label class="form-label-custom">Instituição de Ensino *</label>
+              <select id="intern-institution-select" class="auth-form-input" required>
+                <option value="">Carregando instituições...</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section-title"
+            style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:6px">
+            <i class="bi bi-calendar3 me-1 text-danger"></i> 2. Detalhes do Estágio
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+            <div style="grid-column:1 / -1">
+              <label class="form-label-custom">Área / Setor de Atuação *</label>
+              <input id="intern-sector" class="auth-form-input" type="text"
+                placeholder="Ex: Desenvolvimento Web, Redes, Suporte Técnico" required>
+            </div>
+
+            <div>
+              <label class="form-label-custom">Data de Início *</label>
+              <input id="intern-start-date" class="auth-form-input" type="date" required
+                onchange="updateInternshipHoursCalc()">
+            </div>
+            <div>
+              <label class="form-label-custom">Data de Término Previsto *</label>
+              <input id="intern-end-date" class="auth-form-input" type="date" required
+                onchange="updateInternshipHoursCalc()">
+            </div>
+
+            <div>
+              <label class="form-label-custom">Carga Horária Semanal (horas) *</label>
+              <input id="intern-weekly-hours" class="auth-form-input" type="number" min="1" max="40" value="20" required
+                oninput="updateInternshipHoursCalc()">
+              <div style="font-size:11px;color:var(--muted);margin-top:3px"><i class="bi bi-info-circle me-1"></i> Máx.
+                30h/sem (Art. 10 da Lei 11.788)</div>
+            </div>
+            <div>
+              <label class="form-label-custom">Total Estimado</label>
+              <div id="intern-total-hours-badge"
+                style="padding:10px 14px;background:var(--light-bg);border-radius:var(--radius-sm);border:1.5px solid var(--border);font-weight:700;color:var(--navy);font-size:14px;display:flex;align-items:center;justify-content:space-between">
+                <span>Total:</span>
+                <span id="intern-total-hours-calc" class="text-danger">-- horas</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section-title"
+            style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:6px">
+            <i class="bi bi-person-badge me-1 text-danger"></i> 3. Supervisor Responsável na Empresa
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+            <div style="grid-column:1 / -1">
+              <label class="form-label-custom">Nome Completo do Supervisor *</label>
+              <input id="intern-supervisor-name" class="auth-form-input" type="text"
+                placeholder="Nome do responsável técnico na empresa" required>
+            </div>
+            <div>
+              <label class="form-label-custom">Cargo / Função *</label>
+              <input id="intern-supervisor-role" class="auth-form-input" type="text"
+                placeholder="Ex: Gerente de TI, Coordenador de Projetos" required>
+            </div>
+            <div>
+              <label class="form-label-custom">CPF do Supervisor</label>
+              <input id="intern-supervisor-cpf" class="auth-form-input" type="text" placeholder="000.000.000-00"
+                data-mask="cpf-cnpj" maxlength="18">
+            </div>
+          </div>
+
+          <div style="margin-bottom:20px">
+            <label class="form-label-custom">Plano de Atividades / Observações (Opcional)</label>
+            <textarea id="intern-observations" class="auth-form-input" rows="3"
+              placeholder="Descreva sucintamente as principais atribuições e atividades que serão exercidas..."></textarea>
+          </div>
+
+          <div
+            style="display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:10px;border-top:1px solid var(--border)">
+            <button type="button" class="btn-outline-custom" onclick="closeNewInternshipModal()"
+              style="padding:9px 18px">Cancelar</button>
+            <button type="submit" id="btn-submit-new-internship" class="btn-primary-sm"
+              style="padding:9px 20px;font-size:13px">
+              <i class="bi bi-send-fill me-1"></i> Solicitar Vínculo de Estágio
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Botão Flutuante Voltar ao Topo -->
+  <button id="btn-back-to-top" class="btn-back-to-top" onclick="scrollToTop()" title="Voltar ao topo"
+    aria-label="Voltar ao topo">
+    <i class="bi bi-arrow-up"></i>
+  </button>
+
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
+
 </html>

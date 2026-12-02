@@ -3,7 +3,7 @@
     <aside class="dash-sidebar">
       <div class="dash-logo">
         <div class="navbar-brand-wrap" style="text-decoration:none;cursor:pointer" onclick="logout()">
-          <div class="logo-mark" style="width:34px;height:34px;font-size:16px">E</div>
+          <div class="logo-mark" style="width:34px;height:34px;padding:3px"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Estagify"></div>
           <span class="brand-name" style="color:#fff;font-size:19px">Esta<span>gify</span></span>
         </div>
       </div>
@@ -42,6 +42,20 @@
             <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon green"><i class="bi bi-file-earmark-check-fill"></i></div><div class="kpi-num" id="company-kpi-approved">0</div><div class="kpi-label">Aprovados</div><div class="kpi-delta up"><i class="bi bi-arrow-up-short"></i> Pela empresa</div></div></div>
             <div class="col-md-3"><div class="kpi-card"><div class="kpi-icon blue"><i class="bi bi-pen-fill"></i></div><div class="kpi-num" id="company-kpi-signatures">0</div><div class="kpi-label">Finalizados</div><div class="kpi-delta up"><i class="bi bi-check2"></i> Homologados</div></div></div>
           </div>
+
+          <!-- NOVAS SOLICITAÇÕES DE ESTÁGIO PENDENTES -->
+          <div class="card-section mb-4" id="company-pending-internships-card" style="display:none">
+            <div class="card-section-head">
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-warning text-dark" id="company-internships-badge" style="font-size:12px;padding:5px 9px">0</span>
+                <h5 style="margin:0"><i class="bi bi-briefcase-fill text-warning me-1"></i> Novas Solicitações de Vínculo de Estágio</h5>
+              </div>
+              <span style="font-size:12px;color:var(--muted)">Alunos que cadastraram esta empresa</span>
+            </div>
+            <div id="company-pending-internships-tbody" style="padding:16px;display:flex;flex-direction:column;gap:12px">
+            </div>
+          </div>
+
           <div class="card-section mb-4">
             <div class="card-section-head"><h5>Relatórios para aprovação</h5><button class="btn-primary-sm" onclick="showCompanySection('pending')">Ver todos</button></div>
             <table class="table-custom">
@@ -56,6 +70,13 @@
         <!-- PENDENTES EMPRESA -->
         <div id="company-pending" style="display:none">
           <h4 style="font-weight:800;color:var(--navy);margin-bottom:24px">Fila de aprovação</h4>
+          
+          <div class="mb-4" id="company-pending-internships-wrapper" style="display:none">
+            <h6 style="font-weight:700;color:var(--navy);margin-bottom:12px"><i class="bi bi-briefcase-fill text-warning me-1"></i> Solicitações de Estágio (Aguardando Vínculo)</h6>
+            <div id="company-pending-internships-full" style="display:flex;flex-direction:column;gap:12px"></div>
+          </div>
+
+          <h6 style="font-weight:700;color:var(--navy);margin-bottom:12px"><i class="bi bi-file-earmark-text-fill text-primary me-1"></i> Relatórios de Atividades Mensais</h6>
           <div id="company-pending-list" style="display:flex;flex-direction:column;gap:16px">
             <div style="text-align:center;color:var(--muted);padding:30px;background:#fff;border-radius:12px;border:1.5px solid var(--border)">
               Nenhum relatório aguardando aprovação no momento.
@@ -65,7 +86,12 @@
 
         <!-- ESTAGIARIOS DA EMPRESA -->
         <div id="company-interns" style="display:none">
-          <h4 style="font-weight:800;color:var(--navy);margin-bottom:24px">Estagiários Vinculados</h4>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+            <div>
+              <h4 style="font-weight:800;color:var(--navy);margin:0">Estagiários Cadastrados</h4>
+              <div style="font-size:13px;color:var(--muted)">Estudantes vinculados a esta empresa</div>
+            </div>
+          </div>
           <div class="row g-3" id="company-interns-list">
             <div class="col-12" style="text-align:center;color:var(--muted);padding:30px">
               Carregando estagiários...

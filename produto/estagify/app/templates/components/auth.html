@@ -2,12 +2,13 @@
   <div class="auth-wrap">
     <!-- Left panel -->
     <div class="auth-left">
+      <div class="hero-grid"></div>
       <div class="position-relative" style="z-index:1">
         <button onclick="showPage('page-landing')" style="background:rgba(255,255,255,.1);border:none;border-radius:100px;padding:8px 16px;color:rgba(255,255,255,.7);font-size:13px;cursor:pointer;margin-bottom:48px;display:flex;align-items:center;gap:6px;font-family:var(--font-body)">
           <i class="bi bi-arrow-left"></i> Voltar ao início
         </button>
         <div class="navbar-brand-wrap mb-40" style="margin-bottom:40px;text-decoration:none">
-          <div class="logo-mark" style="width:48px;height:48px;font-size:22px">E</div>
+          <div class="logo-mark" style="width:48px;height:48px;padding:5px"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Estagify"></div>
           <span class="brand-name" style="color:#fff;font-size:26px">Esta<span>gify</span></span>
         </div>
         <h2 style="font-size:2rem;font-weight:800;color:#fff;margin-bottom:16px;line-height:1.2">Bem-vindo à plataforma de estágios</h2>
@@ -37,8 +38,19 @@
     <!-- Right panel -->
     <div class="auth-right">
       <div style="max-width:400px;width:100%;margin:0 auto">
+        <!-- Top bar mobile para voltar ao início -->
+        <div class="d-md-none d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom">
+          <button onclick="showPage('page-landing')" class="btn-back-home" aria-label="Voltar para a página inicial">
+            <i class="bi bi-arrow-left"></i> Voltar ao início
+          </button>
+          <div class="d-flex align-items-center gap-2">
+            <div class="logo-mark" style="width:32px;height:32px;padding:3px"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Estagify"></div>
+            <span class="brand-name" style="font-size:18px">Esta<span>gify</span></span>
+          </div>
+        </div>
+
         <!-- Tabs login/cadastro -->
-        <div style="display:flex;gap:4px;background:var(--light-bg);border-radius:100px;padding:4px;margin-bottom:32px">
+        <div id="auth-tabs-container" style="display:flex;gap:4px;background:var(--light-bg);border-radius:100px;padding:4px;margin-bottom:32px">
           <button class="auth-tab-btn active" id="tab-login" onclick="toggleAuthTab('login')">Entrar</button>
           <button class="auth-tab-btn" id="tab-register" onclick="toggleAuthTab('register')">Cadastrar</button>
         </div>
@@ -60,7 +72,7 @@
             <i class="bi bi-box-arrow-in-right"></i> Entrar na plataforma
           </button>
           <div style="text-align:center;margin-top:16px">
-            <a href="#" style="font-size:13px;color:var(--sky);text-decoration:none;font-weight:600">Esqueci minha senha</a>
+            <a href="#" onclick="showForgotPassword(); return false;" style="font-size:13px;color:var(--sky);text-decoration:none;font-weight:600">Esqueci minha senha</a>
           </div>
         </div>
 
@@ -70,14 +82,14 @@
           <p style="color:var(--muted);font-size:14px;margin-bottom:28px">Preencha os dados para se cadastrar</p>
           <div style="margin-bottom:16px">
             <label class="form-label-custom">Tipo de perfil</label>
-            <select class="auth-form-input" id="reg-role">
+            <select class="auth-form-input" id="reg-role" onchange="onRegisterRoleChange()">
               <option value="student">Aluno</option>
               <option value="company">Empresa / Supervisor</option>
               <option value="school">Instituição de Ensino</option>
             </select>
           </div>
           <div style="margin-bottom:16px">
-            <label class="form-label-custom">Nome Completo</label>
+            <label class="form-label-custom" id="reg-name-label">Nome Completo do Aluno(a)</label>
             <input class="auth-form-input" id="reg-name" type="text" placeholder="Nome Completo">
           </div>
           <div style="margin-bottom:16px">
@@ -85,8 +97,8 @@
             <input class="auth-form-input" id="reg-email" type="email" placeholder="seu@email.com">
           </div>
           <div style="margin-bottom:16px">
-            <label class="form-label-custom">RM / CNPJ</label>
-            <input class="auth-form-input" id="reg-identifier" type="text" placeholder="RM ou CNPJ">
+            <label class="form-label-custom" id="reg-identifier-label">RM (Registro de Matrícula)</label>
+            <input class="auth-form-input" id="reg-identifier" type="text" placeholder="Ex: 123456 ou CPF" data-mask="cpf-cnpj">
           </div>
           <div style="margin-bottom:24px">
             <label class="form-label-custom">Senha</label>
@@ -95,6 +107,51 @@
           <button class="btn-primary-full" onclick="doRegister()">
             <i class="bi bi-person-plus-fill"></i> Criar minha conta
           </button>
+        </div>
+
+        <!-- FORMULARIO DE RECUPERACAO DE SENHA -->
+        <div id="form-forgot" style="display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
+            <button type="button" onclick="toggleAuthTab('login')" class="btn-outline-custom" style="padding:5px 12px;font-size:12px">
+              <i class="bi bi-arrow-left"></i> Voltar ao login
+            </button>
+            <span style="font-size:11px;font-weight:700;color:var(--sky);background:#EFF6FF;padding:4px 10px;border-radius:100px">
+              <i class="bi bi-shield-lock"></i> Recuperação
+            </span>
+          </div>
+
+          <h3 style="font-size:1.5rem;font-weight:800;color:var(--navy);margin-bottom:4px">Recuperar senha</h3>
+          <p style="color:var(--muted);font-size:14px;margin-bottom:24px">Informe seu e-mail e documento cadastrado (RM ou CNPJ) para definir uma nova senha com segurança.</p>
+
+          <div style="margin-bottom:16px">
+            <label class="form-label-custom">E-mail cadastrado</label>
+            <input class="auth-form-input" id="forgot-email" type="email" placeholder="seu@email.com">
+          </div>
+
+          <div style="margin-bottom:16px">
+            <label class="form-label-custom">RM (Aluno) ou CNPJ (Empresa/Escola)</label>
+            <input class="auth-form-input" id="forgot-identifier" type="text" placeholder="Seu RM ou CNPJ cadastrado" data-mask="cpf-cnpj">
+          </div>
+
+          <div style="margin-bottom:16px">
+            <label class="form-label-custom">Nova Senha</label>
+            <input class="auth-form-input" id="forgot-password" type="password" placeholder="Mínimo 6 caracteres">
+          </div>
+
+          <div style="margin-bottom:24px">
+            <label class="form-label-custom">Confirmar Nova Senha</label>
+            <input class="auth-form-input" id="forgot-password-confirm" type="password" placeholder="Repita a nova senha">
+          </div>
+
+          <button class="btn-primary-full" id="btn-forgot-submit" onclick="doResetPassword()">
+            <i class="bi bi-key-fill"></i> Redefinir minha senha
+          </button>
+
+          <div style="text-align:center;margin-top:16px">
+            <a href="#" onclick="toggleAuthTab('login'); return false;" style="font-size:13px;color:var(--sky);text-decoration:none;font-weight:600">
+              Lembrou sua senha? Fazer login
+            </a>
+          </div>
         </div>
       </div>
     </div>

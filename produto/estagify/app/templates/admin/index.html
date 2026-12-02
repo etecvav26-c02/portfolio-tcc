@@ -1,0 +1,349 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+<div class="admin-dashboard-wrapper">
+    <!-- Hero / Welcome Banner -->
+    <div class="admin-hero-banner mb-4">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="badge badge-hero-status mr-2"><i class="bi bi-shield-check mr-1"></i> Sistema Operacional</span>
+                    <span class="text-hero-muted small">Módulo de Auditoria e Controle Global</span>
+                </div>
+                <h1 class="hero-title mb-2">Painel de Gestão Administrativa</h1>
+                <p class="hero-subtitle mb-0">
+                    Controle unificado de estágios, empresas parceiras, validação de termos com assinatura digital PAdES e auditoria completa em conformidade com a Lei nº 11.788/2008.
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-right mt-3 mt-lg-0">
+                <a href="/" class="btn btn-outline-light mr-2">
+                    <i class="bi bi-globe mr-1"></i> Ver Site
+                </a>
+                <a href="/validar" target="_blank" class="btn btn-hero-action">
+                    <i class="bi bi-qr-code mr-1"></i> Validador Público
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Metric Cards Grid -->
+    <div class="row kpi-grid mb-4">
+        <!-- Usuários -->
+        <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+            <a href="{{ url_for('user.index_view') }}" class="kpi-card text-decoration-none">
+                <div class="kpi-icon-wrap icon-crimson">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value">{{ stats.users_count }}</div>
+                    <div class="kpi-label">Usuários Cadastrados</div>
+                    <div class="kpi-hint"><span class="badge badge-soft-danger">{{ stats.students_count }} alunos</span></div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Empresas -->
+        <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+            <a href="{{ url_for('company.index_view') }}" class="kpi-card text-decoration-none">
+                <div class="kpi-icon-wrap icon-ruby">
+                    <i class="bi bi-building"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value">{{ stats.companies_count }}</div>
+                    <div class="kpi-label">Empresas Parceiras</div>
+                    <div class="kpi-hint text-muted small">Concedentes ativas</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Instituições -->
+        <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+            <a href="{{ url_for('institution.index_view') }}" class="kpi-card text-decoration-none">
+                <div class="kpi-icon-wrap icon-purple">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value">{{ stats.institutions_count }}</div>
+                    <div class="kpi-label">Instituições</div>
+                    <div class="kpi-hint text-muted small">Escolas / Faculdades</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Estágios -->
+        <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+            <a href="{{ url_for('internship.index_view') }}" class="kpi-card text-decoration-none">
+                <div class="kpi-icon-wrap icon-emerald">
+                    <i class="bi bi-briefcase-fill"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value">{{ stats.internships_count }}</div>
+                    <div class="kpi-label">Termos de Estágio</div>
+                    <div class="kpi-hint"><span class="badge badge-soft-success">{{ stats.internships_active }} ativos</span></div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Relatórios -->
+        <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+            <a href="{{ url_for('report.index_view') }}" class="kpi-card text-decoration-none">
+                <div class="kpi-icon-wrap icon-amber">
+                    <i class="bi bi-file-earmark-text-fill"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value">{{ stats.reports_count }}</div>
+                    <div class="kpi-label">Relatórios Gerados</div>
+                    <div class="kpi-hint text-muted small">Iniciais & Parciais</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Assinaturas PAdES -->
+        <div class="col-xl-2 col-md-4 col-sm-6 mb-3">
+            <a href="{{ url_for('signature.index_view') }}" class="kpi-card text-decoration-none">
+                <div class="kpi-icon-wrap icon-blue">
+                    <i class="bi bi-pen-fill"></i>
+                </div>
+                <div class="kpi-content">
+                    <div class="kpi-value">{{ stats.signatures_count }}</div>
+                    <div class="kpi-label">Assinaturas PAdES</div>
+                    <div class="kpi-hint"><span class="badge badge-soft-primary">ICP-Brasil</span></div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Management Modules & Quick Actions -->
+    <div class="row mb-4">
+        <!-- Cadastros & Entidades -->
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 module-card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-person-lines-fill mr-2 text-danger"></i>
+                        <span>Entidades & Cadastros</span>
+                    </div>
+                    <span class="badge badge-light border">4 visualizações</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3">
+                        Gerencie contas de acesso de alunos, responsáveis de empresas, coordenadores de polo escolar e registros corporativos.
+                    </p>
+                    <div class="list-group list-group-flush">
+                        <a href="{{ url_for('user.index_view') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-person mr-2 text-primary"></i> Usuários da Plataforma</span>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </a>
+                        <a href="{{ url_for('company.index_view') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-building mr-2 text-danger"></i> Empresas Concedentes</span>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </a>
+                        <a href="{{ url_for('institution.index_view') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-mortarboard mr-2 text-info"></i> Instituições de Ensino</span>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </a>
+                        <a href="{{ url_for('schoolresponsible.index_view') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-person-badge mr-2 text-success"></i> Responsáveis Escolares</span>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ciclo de Vida do Estágio -->
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 module-card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-diagram-3-fill mr-2 text-danger"></i>
+                        <span>Ciclo de Estágio</span>
+                    </div>
+                    <span class="badge badge-light border">2 visualizações</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3">
+                        Acompanhe propostas de estágio, planos de atividades, aprovação em cadeia tripartida e relatórios periódicos de acompanhamento.
+                    </p>
+                    <div class="list-group list-group-flush">
+                        <a href="{{ url_for('internship.index_view') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-file-earmark-check mr-2 text-success"></i> Termos de Compromisso (TCE)</span>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </a>
+                        <a href="{{ url_for('report.index_view') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-file-earmark-spreadsheet mr-2 text-warning"></i> Relatórios Periódicos</span>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </a>
+                    </div>
+                    <div class="mt-4 p-3 bg-light rounded-lg border">
+                        <div class="d-flex align-items-center small text-muted">
+                            <i class="bi bi-info-circle mr-2 text-danger"></i>
+                            <span>O fluxo segue: Aluno cadastra &rarr; Empresa aprova &rarr; Escola homologa com PAdES.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Segurança & Auditoria -->
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100 module-card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-shield-lock-fill mr-2 text-danger"></i>
+                        <span>Segurança & Auditoria</span>
+                    </div>
+                    <span class="badge badge-light border">3 visualizações</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3">
+                        Rastreabilidade de assinaturas digitais com hash SHA-256, logs de integridade com registro de IP e central de notificações.
+                    </p>
+                    <div class="list-group list-group-flush">
+                        <a href="{{ url_for('signature.index_view') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-shield-check mr-2 text-primary"></i> Assinaturas & Hash SHA-256</span>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </a>
+                        <a href="{{ url_for('auditlog.index_view') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-clock-history mr-2 text-secondary"></i> Logs de Auditoria do Sistema</span>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </a>
+                        <a href="{{ url_for('notification.index_view') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-bell mr-2 text-info"></i> Fila de Notificações</span>
+                            <i class="bi bi-chevron-right text-muted small"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabela de Relatórios Recentes e Concluídos -->
+    <div class="card mb-4 shadow-sm border-0">
+        <div class="card-header bg-white d-flex align-items-center justify-content-between py-3">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-file-earmark-check-fill text-danger mr-2" style="font-size:18px"></i>
+                <h5 class="mb-0 font-weight-bold" style="color:var(--navy,#1e293b);font-size:16px">Últimos Relatórios Concluídos & em Trâmite</h5>
+            </div>
+            <a href="{{ url_for('report.index_view') }}" class="btn btn-sm btn-outline-danger font-weight-bold">
+                Ver Todos os Relatórios <i class="bi bi-arrow-right ml-1"></i>
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="thead-light">
+                    <tr>
+                        <th style="font-size:12px">Código Documento</th>
+                        <th style="font-size:12px">Aluno</th>
+                        <th style="font-size:12px">Empresa</th>
+                        <th style="font-size:12px">Tipo</th>
+                        <th style="font-size:12px">Status</th>
+                        <th style="font-size:12px">Data de Criação</th>
+                        <th style="font-size:12px" class="text-right">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if latest_reports %}
+                        {% for r in latest_reports %}
+                        <tr>
+                            <td>
+                                {% if r.signature and r.signature.document_code %}
+                                    <a href="/validar/{{ r.signature.document_code }}" target="_blank" class="badge badge-primary font-weight-bold py-1 px-2" style="font-size:12px">
+                                        <i class="bi bi-patch-check mr-1"></i>{{ r.signature.document_code }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small">Pendente</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ r.student.name if r.student else 'Aluno' }}</strong>
+                                {% if r.student and r.student.identifier %}
+                                    <div class="text-muted extra-small">RM/CPF: {{ r.student.identifier }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ r.internship.company.trade_name or r.internship.company.corporate_name if (r.internship and r.internship.company) else 'Empresa' }}
+                            </td>
+                            <td>
+                                {% if r.report_type == 'initial' %}<span class="badge badge-light border">Inicial</span>
+                                {% elif r.report_type == 'partial' %}<span class="badge badge-light border">Parcial</span>
+                                {% elif r.report_type == 'final' %}<span class="badge badge-light border">Final</span>
+                                {% else %}<span class="badge badge-light border">{{ r.report_type }}</span>{% endif %}
+                            </td>
+                            <td>
+                                {% if r.status == 'signed' %}
+                                    <span class="badge badge-success py-1 px-2"><i class="bi bi-shield-check mr-1"></i>Assinado / Homologado</span>
+                                {% elif r.status == 'school_approved' %}
+                                    <span class="badge badge-info py-1 px-2">Aprovado Escola</span>
+                                {% elif r.status == 'company_approved' %}
+                                    <span class="badge badge-primary py-1 px-2">Aprovado Empresa</span>
+                                {% elif r.status == 'sent' %}
+                                    <span class="badge badge-warning py-1 px-2">Aguardando Empresa</span>
+                                {% elif r.status == 'draft' %}
+                                    <span class="badge badge-secondary py-1 px-2">Rascunho</span>
+                                {% else %}
+                                    <span class="badge badge-danger py-1 px-2">{{ r.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted small">
+                                {{ r.created_at.strftime('%d/%m/%Y às %H:%M') if r.created_at else '-' }}
+                            </td>
+                            <td class="text-right">
+                                {% if r.signature and r.signature.document_code %}
+                                    <a href="/validar/{{ r.signature.document_code }}" target="_blank" class="btn btn-xs btn-outline-info mr-1" title="Validador Público">
+                                        <i class="bi bi-qr-code"></i> Validar
+                                    </a>
+                                {% endif %}
+                                {% if r.pdf_path or (r.signature and r.signature.pdf_path) %}
+                                    <a href="/api/reports/{{ r.id }}/pdf" target="_blank" class="btn btn-xs btn-outline-danger" title="Baixar PDF">
+                                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-3">Nenhum relatório encontrado.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- System Status & Security Specs Bar -->
+    <div class="card status-overview-card mb-4">
+        <div class="card-body py-3">
+            <div class="row align-items-center text-center text-md-left">
+                <div class="col-md-3 mb-2 mb-md-0 d-flex align-items-center justify-content-center justify-content-md-start">
+                    <span class="status-indicator online mr-2"></span>
+                    <div>
+                        <div class="font-weight-bold small text-dark">Motor Criptográfico</div>
+                        <div class="text-muted extra-small">pyHanko PAdES-B-B / SHA-256</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-2 mb-md-0 d-flex align-items-center justify-content-center justify-content-md-start">
+                    <span class="status-indicator online mr-2"></span>
+                    <div>
+                        <div class="font-weight-bold small text-dark">Banco de Dados</div>
+                        <div class="text-muted extra-small">SQLAlchemy ORM Ativo</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-2 mb-md-0 d-flex align-items-center justify-content-center justify-content-md-start">
+                    <span class="status-indicator online mr-2"></span>
+                    <div>
+                        <div class="font-weight-bold small text-dark">Validação Pública</div>
+                        <div class="text-muted extra-small">QR Code & Código de 8 Dígitos</div>
+                    </div>
+                </div>
+                <div class="col-md-3 text-center text-md-right">
+                    <a href="{{ url_for('auditlog.index_view') }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-journal-text mr-1"></i> Ver Logs Globais
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

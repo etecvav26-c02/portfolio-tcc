@@ -5,14 +5,31 @@
     <div class="container">
       <div class="d-flex align-items-center justify-content-between">
         <a class="navbar-brand-wrap" href="#" onclick="showPage('page-landing')">
-          <div class="logo-mark">E</div>
+          <div class="logo-mark"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Estagify"></div>
           <span class="brand-name">Esta<span>gify</span></span>
         </a>
         <div class="d-flex align-items-center gap-3 d-none d-md-flex">
           <a class="nav-pill" href="#features">Funcionalidades</a>
           <a class="nav-pill" href="#how-it-works">Como funciona</a>
+          <a class="nav-pill" href="/validar" target="_blank" title="Validar autenticidade de documento oficial por código ou QR Code"><i class="bi bi-patch-check-fill text-success me-1"></i> Validar Documento</a>
           <button class="nav-pill" onclick="showPage('page-auth'); toggleAuthTab('login')">Entrar</button>
           <button class="nav-pill primary" onclick="showPage('page-auth'); toggleAuthTab('register')">Cadastrar</button>
+        </div>
+        <!-- Botão Mobile Toggler -->
+        <button class="nav-toggle-btn d-md-none" id="mobile-menu-btn" onclick="toggleMobileNav()" aria-label="Abrir menu de navegação">
+          <i class="bi bi-list" id="mobile-menu-icon" style="font-size:22px"></i>
+        </button>
+      </div>
+
+      <!-- Menu Mobile Retrátil -->
+      <div id="mobile-nav-menu" class="mobile-nav-collapse d-md-none" style="display:none">
+        <div class="mobile-nav-links">
+          <a class="mobile-nav-link" href="#features" onclick="toggleMobileNav()"><i class="bi bi-grid-fill me-2" style="color:var(--blue)"></i> Funcionalidades</a>
+          <a class="mobile-nav-link" href="#how-it-works" onclick="toggleMobileNav()"><i class="bi bi-gear-wide-connected me-2" style="color:var(--blue)"></i> Como funciona</a>
+          <a class="mobile-nav-link" href="/validar" target="_blank" onclick="toggleMobileNav()"><i class="bi bi-patch-check-fill text-success me-2"></i> Validar Documento</a>
+          <div class="mobile-nav-divider"></div>
+          <button class="mobile-nav-btn outline" onclick="showPage('page-auth'); toggleAuthTab('login'); toggleMobileNav()"><i class="bi bi-box-arrow-in-right me-2"></i> Entrar na conta</button>
+          <button class="mobile-nav-btn primary" onclick="showPage('page-auth'); toggleAuthTab('register'); toggleMobileNav()"><i class="bi bi-person-plus-fill me-2"></i> Criar conta</button>
         </div>
       </div>
     </div>
@@ -53,35 +70,95 @@
         <div class="col-lg-6 hero-visual">
           <div class="position-relative">
             <!-- Floating pills -->
-            <div class="floating-pill pill-success" style="top:-20px;right:40px;animation-delay:.3s;z-index:9999!important">
-              <i class="bi bi-check-circle-fill"></i> Relatório aprovado
+            <div class="floating-pill pill-success" style="top:-20px;right:32px;animation-delay:.3s">
+              <i class="bi bi-patch-check-fill text-success" style="font-size:16px"></i> Assinatura ICP-Brasil Válida
             </div>
-            <div class="floating-pill pill-warn" style="bottom:-30px;left:0;animation-delay:1s;z-index:9999!important">
-              <i class="bi bi-clock-fill" style="color:var(--warning)"></i> 2 pendências
+            <div class="floating-pill pill-warn" style="bottom:-24px;left:10px;animation-delay:1.2s">
+              <i class="bi bi-qr-code-scan text-danger" style="font-size:15px"></i> QR Code Verificado
             </div>
-            <div class="hero-card-mock mx-4 mt-4">
-              <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px">
-                <div style="width:44px;height:44px;border-radius:12px;background:rgba(207, 46, 46, 0.3);display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:22px"><i class="bi bi-file-earmark-text-fill"></i></div>
-                <div>
-                  <div style="color:#fff;font-weight:700;font-size:15px;font-family:var(--font-head)">Relatório Mensal</div>
-                  <div style="color:rgba(255,255,255,.5);font-size:13px">Maio 2026 — TechCorp Ltda.</div>
+            <div class="hero-card-mock mx-3 mt-4">
+              <!-- Topo do Card -->
+              <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px">
+                <div style="width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,rgba(207,46,46,0.35),rgba(237,2,64,0.15));border:1px solid rgba(237,2,64,0.35);display:flex;align-items:center;justify-content:center;color:var(--sky);font-size:22px;box-shadow:0 0 16px rgba(207,46,46,0.35);flex-shrink:0">
+                  <i class="bi bi-file-earmark-check-fill"></i>
                 </div>
-                <span class="status-badge approved ms-auto" style="background:var(--success);color:#fff">Aprovado</span>
+                <div>
+                  <div style="color:#fff;font-weight:700;font-size:16px;font-family:var(--font-head);letter-spacing:-.2px">Relatório de Estágio Oficial</div>
+                  <div style="color:rgba(255,255,255,.55);font-size:13px">João Silva · TechCorp Sistemas · ETEC VAV</div>
+                </div>
+                <span class="status-badge approved ms-auto" style="background:rgba(0,208,132,0.18);border:1px solid rgba(0,208,132,0.4);color:#00d084;font-size:12px;font-weight:700;padding:5px 12px">
+                  <i class="bi bi-shield-fill-check me-1"></i> Homologado
+                </span>
+              </div>
+
+              <!-- Itens de Progresso -->
+              <div class="progress-item">
+                <div class="progress-label"><span>Horas cumpridas</span><span style="color:#fff;font-weight:700">320 / 400h</span></div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:80%;background:linear-gradient(90deg,var(--sky),var(--blue))"></div></div>
               </div>
               <div class="progress-item">
-                <div class="progress-label"><span>Horas cumpridas</span><span>320/400h</span></div>
-                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:80%"></div></div>
+                <div class="progress-label"><span>Relatórios validados</span><span style="color:#fff;font-weight:700">4 / 4 entregues</span></div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:100%;background:linear-gradient(90deg,#00d084,#059669)"></div></div>
               </div>
-              <div class="progress-item">
-                <div class="progress-label"><span>Relatórios entregues</span><span>8/10</span></div>
-                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:80%;background:var(--blue)"></div></div>
+              <div class="progress-item" style="margin-bottom:20px">
+                <div class="progress-label"><span>Assinaturas criptográficas</span><span style="color:#fff;font-weight:700">3 / 3 (Tripartite)</span></div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:100%;background:linear-gradient(90deg,var(--sky),#00d084)"></div></div>
               </div>
-              <div class="progress-item" style="margin-bottom:0">
-                <div class="progress-label"><span>Assinaturas obtidas</span><span>2/3</span></div>
-                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:66%;background:var(--warning)"></div></div>
+
+              <!-- Faixa de Certificação e Código SHA-256 -->
+              <div style="padding:12px 16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:32px;height:32px;border-radius:8px;background:rgba(0,208,132,0.12);color:var(--success);display:flex;align-items:center;justify-content:center;font-size:16px">
+                    <i class="bi bi-patch-check-fill"></i>
+                  </div>
+                  <div>
+                    <div style="font-size:12px;font-weight:700;color:#fff">PAdES Eletrônica Avançada</div>
+                    <div style="font-size:11px;color:rgba(255,255,255,0.5)">Carimbo de tempo e hash SHA-256</div>
+                  </div>
+                </div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,0.7);background:rgba(0,0,0,0.3);padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.1)">
+                  #RI-B536E17A
+                </div>
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BARRA DE CONSULTA RÁPIDA DE DOCUMENTOS -->
+  <section style="background:var(--surface);border-bottom:1.5px solid var(--border);padding:22px 0;position:relative;z-index:2">
+    <div class="container">
+      <div class="row align-items-center justify-content-between g-3">
+        <div class="col-lg-5">
+          <div class="d-flex align-items-center gap-3">
+            <div style="width:44px;height:44px;border-radius:12px;background:rgba(207,46,46,0.08);color:var(--blue);border:1.5px solid rgba(207,46,46,.2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">
+              <i class="bi bi-qr-code-scan"></i>
+            </div>
+            <div>
+              <div style="font-family:var(--font-head);font-weight:700;font-size:16px;color:var(--navy)">Validação Rápida de Documentos</div>
+              <div style="font-size:13px;color:var(--muted)">Consulte a autenticidade de relatórios e termos pelo código verificador</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <form onsubmit="handleQuickValidate(event)" class="d-flex gap-2">
+            <div style="position:relative;flex:1">
+              <input
+                id="quick-val-code"
+                type="text"
+                class="auth-form-input"
+                placeholder="Ex: RI-B536E17A ou TC-9D42E701"
+                style="padding:10px 14px 10px 38px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;font-weight:600;font-size:13px"
+                required
+              >
+              <i class="bi bi-search" style="position:absolute;left:14px;top:13px;color:var(--muted)"></i>
+            </div>
+            <button type="submit" class="btn-primary-sm" style="padding:10px 22px;font-size:13px;white-space:nowrap">
+              <i class="bi bi-patch-check-fill me-1"></i> Validar
+            </button>
+          </form>
         </div>
       </div>
     </div>
@@ -279,9 +356,9 @@
         </div>
         <div class="col-md-2">
           <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:16px;text-transform:uppercase;letter-spacing:.8px">Plataforma</div>
-          <a class="footer-link" href="#">Funcionalidades</a>
-          <a class="footer-link" href="#">Segurança</a>
-          <a class="footer-link" href="#">API</a>
+          <a class="footer-link" href="#features">Funcionalidades</a>
+          <a class="footer-link" href="/validar" target="_blank">Validar Documento</a>
+          <a class="footer-link" href="#">Segurança ICP-Brasil</a>
         </div>
         <div class="col-md-2">
           <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:16px;text-transform:uppercase;letter-spacing:.8px">Suporte</div>

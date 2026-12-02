@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Validação de Documento Oficial — Estagify</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Mulish:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body {
+      background-color: var(--light-bg);
+      font-family: var(--font-body);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .val-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .badge-valid {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1.5px solid var(--success);
+      padding: 10px 18px;
+      border-radius: 100px;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-invalid {
+      background: #FEF2F2;
+      color: #991B1B;
+      border: 1.5px solid var(--danger);
+      padding: 10px 18px;
+      border-radius: 100px;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-pending {
+      background: #FFFBEB;
+      color: #92400E;
+      border: 1.5px solid var(--warning);
+      padding: 10px 18px;
+      border-radius: 100px;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .info-item {
+      background: var(--light-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .info-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      word-break: break-word;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 28px;
+      margin: 20px 0;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    .timeline-step {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .timeline-step:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -28px;
+      top: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .timeline-dot.pending {
+      background: #E2E8F0;
+      color: var(--muted);
+    }
+
+    .hash-box {
+      background: var(--navy);
+      color: #fff;
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      word-break: break-all;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid rgba(255, 255, 255, .15);
+    }
+
+    .val-scan-icon {
+      width: 68px;
+      height: 68px;
+      background: rgba(207, 46, 46, .08);
+      border-radius: 50%;
+      color: var(--blue);
+      font-size: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      border: 1.5px solid rgba(207, 46, 46, .2);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navbar Oficial com Design do Estagify -->
+  <nav class="navbar-estagify">
+    <div class="container d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <a href="/" class="navbar-brand-wrap text-decoration-none">
+        <div class="logo-mark"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Estagify"></div>
+        <div>
+          <span class="brand-name">Esta<span>gify</span></span>
+          <div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.3px;margin-top:-2px">
+            Validador de Conformidade Digital
+          </div>
+        </div>
+      </a>
+      <div class="d-flex align-items-center gap-3">
+        <span class="badge"
+          style="background:rgba(207,46,46,.08);color:var(--blue);border:1px solid rgba(207,46,46,.25);font-weight:700;padding:7px 14px;border-radius:100px;font-size:12px">
+          <i class="bi bi-shield-check me-1"></i> ICP-Brasil / PAdES
+        </span>
+        <a href="/" class="nav-pill">Voltar ao Início</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Conteúdo Principal -->
+  <main class="container my-5" style="max-width:880px;flex:1">
+
+    <!-- Caixa de Busca / Consulta com Abas (Código ou Upload de PDF) -->
+    <div class="val-card">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div>
+          <h4 style="font-weight:800;color:var(--navy);margin:0">Consultar Autenticidade de Documento</h4>
+          <p style="color:var(--muted);font-size:13px;margin:2px 0 0">
+            Validação de integridade, assinaturas digitais PAdES e conformidade jurídica (Lei nº 11.788/2008).
+          </p>
+        </div>
+        <!-- Abas de seleção -->
+        <div class="d-flex gap-1 p-1 bg-light rounded-pill border" style="font-size:13px">
+          <button type="button"
+            class="btn btn-sm rounded-pill px-3 py-1 fw-bold {% if not uploaded_hash %}btn-danger text-white{% else %}text-muted{% endif %}"
+            id="tab-btn-code" onclick="switchValTab('code')">
+            <i class="bi bi-upc-scan me-1"></i> Por Código
+          </button>
+          <button type="button"
+            class="btn btn-sm rounded-pill px-3 py-1 fw-bold {% if uploaded_hash %}btn-danger text-white{% else %}text-muted{% endif %}"
+            id="tab-btn-file" onclick="switchValTab('file')">
+            <i class="bi bi-file-earmark-pdf me-1"></i> Upload de PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulário 1: Por Código -->
+      <form action="/validar" method="GET" id="val-form-code"
+        class="d-flex gap-2 flex-wrap {% if uploaded_hash %}d-none{% endif %}">
+        <div style="flex:1;min-width:240px;position:relative">
+          <input type="text" name="codigo" id="val-input-code" class="auth-form-input" value="{{ code or '' }}"
+            placeholder="Digite o código (ex: RI-A1B2C3D4 ou TC-8F3E2A10)"
+            style="padding-left:40px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;font-weight:600"
+            required>
+          <i class="bi bi-search" style="position:absolute;left:14px;top:14px;color:var(--muted)"></i>
+        </div>
+        <button type="submit" class="btn-primary-sm" style="padding:12px 24px;font-size:14px">
+          <i class="bi bi-patch-check-fill me-1"></i> Verificar Documento
+        </button>
+      </form>
+
+      <!-- Formulário 2: Por Upload de PDF -->
+      <form action="/validar" method="POST" enctype="multipart/form-data" id="val-form-file"
+        class="{% if not uploaded_hash %}d-none{% endif %}">
+        <div class="border border-2 border-dashed rounded-3 p-4 text-center bg-light" id="drop-area"
+          style="cursor:pointer" onclick="document.getElementById('pdf-file-input').click()">
+          <i class="bi bi-cloud-arrow-up text-danger" style="font-size:38px"></i>
+          <h6 class="fw-bold mt-2 mb-1">Selecione ou arraste o arquivo PDF aqui</h6>
+          <p class="text-muted small mb-3">O sistema calculará o hash criptográfico SHA-256 e atestará se o documento
+            sofreu adulteração.</p>
+          <input type="file" name="pdf_file" id="pdf-file-input" accept=".pdf" style="display:none"
+            onchange="if(this.files[0]) { document.getElementById('selected-file-name').textContent = this.files[0].name; document.getElementById('btn-submit-pdf').disabled = false; }">
+          <div id="selected-file-name" class="fw-bold text-danger mb-2 small"></div>
+        </div>
+        <br>
+        <div style="text-align: center;">
+          <button type="submit" id="btn-submit-pdf" class="btn-primary-sm" style="padding:8px 20px;font-size:13px"
+            disabled>
+            <i class="bi bi-patch-check-fill me-1"></i> Verificar Documento
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      function switchValTab(tab) {
+        const formCode = document.getElementById('val-form-code');
+        const formFile = document.getElementById('val-form-file');
+        const btnCode = document.getElementById('tab-btn-code');
+        const btnFile = document.getElementById('tab-btn-file');
+        if (tab === 'code') {
+          formCode.classList.remove('d-none');
+          formCode.style.display = 'flex';
+          formFile.classList.add('d-none');
+          formFile.style.display = 'none';
+          btnCode.className = 'btn btn-sm rounded-pill px-3 py-1 fw-bold btn-danger text-white';
+          btnFile.className = 'btn btn-sm rounded-pill px-3 py-1 fw-bold text-muted';
+        } else {
+          formCode.classList.add('d-none');
+          formCode.style.display = 'none';
+          formFile.classList.remove('d-none');
+          formFile.style.display = 'block';
+          btnCode.className = 'btn btn-sm rounded-pill px-3 py-1 fw-bold text-muted';
+          btnFile.className = 'btn btn-sm rounded-pill px-3 py-1 fw-bold btn-danger text-white';
+        }
+      }
+    </script>
+
+    {% if result %}
+    {% if result and result.valid %}
+    <!-- Resultado VÁLIDO -->
+    <div class="val-card" style="border-top:4px solid var(--success)">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pb-3 border-bottom">
+        <div>
+          <span class="badge-valid">
+            <i class="bi bi-check-circle-fill" style="font-size:18px"></i>
+            DOCUMENTO AUTÊNTICO E VÁLIDO
+          </span>
+          <div style="font-size:13px;color:#059669;margin-top:6px;font-weight:600">
+            {{ result.message }}
+          </div>
+        </div>
+        <div class="text-end">
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700">Código Oficial</div>
+          <div class="d-flex align-items-center justify-content-end gap-2">
+            <span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;color:var(--navy)">
+              {{ result.document_code }}
+            </span>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:11px"
+              onclick="navigator.clipboard.writeText(window.location.origin + '/validar/{{ result.document_code }}'); this.innerHTML='<i class=\'bi bi-check2\'></i> Copiado!'; setTimeout(() => this.innerHTML='<i class=\'bi bi-link-45deg\'></i> Link', 2000)"
+              title="Copiar Link Público">
+              <i class="bi bi-link-45deg"></i> Link
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metadados do Documento -->
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">Tipo de Documento</div>
+          <div class="info-value">{{ result.document_type }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Aluno(a) Estagiário(a)</div>
+          <div class="info-value">{{ result.student_name }} {% if result.student_cpf %}<small
+              style="color:var(--muted);font-weight:400">({{ result.student_cpf }})</small>{% endif %}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Empresa Concedente</div>
+          <div class="info-value">{{ result.company_name }}</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Instituição de Ensino</div>
+          <div class="info-value">{{ result.institution_name }}</div>
+        </div>
+      </div>
+
+      <!-- Trilha de Assinaturas Digitais -->
+      <div
+        style="background:var(--light-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:20px;margin-bottom:20px">
+        <div
+          style="font-weight:700;color:var(--navy);font-size:14px;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+          <i class="bi bi-pen-fill" style="color:var(--blue)"></i> Trilha de Assinaturas e Carimbo do Tempo
+        </div>
+
+        <div class="timeline">
+          <!-- Aluno -->
+          <div class="timeline-step">
+            <div class="timeline-dot {% if not result.signed_by_student_at %}pending{% endif %}">
+              <i class="bi bi-check"></i>
+            </div>
+            <div style="font-weight:700;font-size:13px;color:var(--navy)">Assinatura do(a) Estagiário(a)</div>
+            <div style="font-size:12px;color:var(--muted)">
+              {% if result.signed_by_student_at %}
+              Assinado com ateste digital em <strong>{{ result.signed_by_student_at }}</strong>
+              {% else %}
+              Aguardando assinatura do aluno
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Empresa -->
+          <div class="timeline-step">
+            <div class="timeline-dot {% if not result.signed_by_company_at %}pending{% endif %}">
+              <i class="bi bi-check"></i>
+            </div>
+            <div style="font-weight:700;font-size:13px;color:var(--navy)">Visto e Aprovação da Empresa</div>
+            <div style="font-size:12px;color:var(--muted)">
+              {% if result.signed_by_company_at %}
+              Assinado pelo supervisor em <strong>{{ result.signed_by_company_at }}</strong>
+              {% else %}
+              Aguardando visto da empresa
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Escola -->
+          <div class="timeline-step">
+            <div class="timeline-dot {% if not result.signed_by_school_at %}pending{% endif %}">
+              <i class="bi bi-check"></i>
+            </div>
+            <div style="font-weight:700;font-size:13px;color:var(--navy)">Homologação da Coordenação Escolar (ETEC)
+            </div>
+            <div style="font-size:12px;color:var(--muted)">
+              {% if result.signed_by_school_at %}
+              Homologado com certificação criptográfica em <strong>{{ result.signed_by_school_at }}</strong>
+              {% else %}
+              Aguardando homologação da coordenação de estágios
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hash Criptográfico SHA-256 -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">
+          <i class="bi bi-shield-lock-fill" style="color:var(--blue)"></i> Resumo Criptográfico do Documento (Hash
+          SHA-256)
+        </div>
+        <div class="hash-box">
+          <span>{{ result.document_hash }}</span>
+          <button type="button"
+            onclick="navigator.clipboard.writeText('{{ result.document_hash }}'); alert('Hash copiado!')"
+            class="btn btn-sm btn-outline-light" style="font-size:11px;padding:2px 8px;flex-shrink:0"
+            title="Copiar Hash">
+            <i class="bi bi-copy"></i>
+          </button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">
+          Qualquer alteração em uma única vírgula ou caractere deste documento resultará em um hash completamente
+          diferente.
+        </div>
+      </div>
+
+      {% if result.file_validated %}
+      <div
+        class="p-3 mb-4 rounded-3 border {% if result.valid %}bg-light border-success{% else %}bg-danger-subtle border-danger{% endif %}">
+        <div class="d-flex align-items-center gap-2 mb-1">
+          {% if result.valid %}
+          <i class="bi bi-shield-check text-success fs-5"></i>
+          <strong class="text-success small">Conferência Criptográfica do Arquivo: 100% Autêntico e Não
+            Adulterado</strong>
+          {% else %}
+          <i class="bi bi-shield-x text-danger fs-5"></i>
+          <strong class="text-danger small">Aviso de Divergência Criptográfica: Arquivo Incompatível ou
+            Alterado</strong>
+          {% endif %}
+        </div>
+        <div class="small text-muted" style="word-break:break-all">
+          Hash SHA-256 extraído do arquivo enviado: <code>{{ result.uploaded_hash }}</code>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Ações -->
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-3 border-top">
+        <div style="font-size:12px;color:var(--muted)">
+          <i class="bi bi-clock-history me-1"></i> Consulta realizada em {{ result.created_at or 'tempo real' }}
+        </div>
+        <div class="d-flex gap-2">
+          {% if result.has_pdf %}
+          <a href="/validar/{{ result.document_code }}/pdf" target="_blank" class="btn-success-sm"
+            style="padding:10px 18px;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:6px">
+            <i class="bi bi-file-earmark-pdf-fill"></i> Visualizar Documento Autenticado (PDF)
+          </a>
+          {% endif %}
+          <a href="/validar" class="btn-outline-custom" style="padding:8px 16px;font-size:13px;text-decoration:none">
+            Nova Consulta
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- Resultado NÃO ENCONTRADO OU INVÁLIDO -->
+    <div class="val-card" style="border-top:4px solid var(--danger)">
+      <div class="text-center py-4">
+        <span class="badge-invalid mb-3">
+          <i class="bi bi-exclamation-triangle-fill" style="font-size:18px"></i>
+          {% if result and result.file_validated %}ARQUIVO NÃO RECONHECIDO OU ADULTERADO{% else %}DOCUMENTO NÃO
+          ENCONTRADO{% endif %}
+        </span>
+        <h5 style="font-weight:800;color:var(--navy);margin-top:12px">Código: <span
+            style="font-family:'JetBrains Mono',monospace">{{ code or 'N/D' }}</span></h5>
+        <p style="color:var(--muted);font-size:14px;max-width:540px;margin:12px auto 24px">
+          {{ result.message if (result and result.message) else 'Não localizamos nenhum documento assinado e homologado
+          correspondente ao código informado. Verifique se houve algum erro de digitação ou se o documento ainda está em
+          processo de elaboração.' }}
+        </p>
+        {% if result and result.uploaded_hash %}
+        <div class="p-3 mb-4 rounded-3 border bg-danger-subtle border-danger text-start mx-auto"
+          style="max-width:540px">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <i class="bi bi-shield-x text-danger fs-5"></i>
+            <strong class="text-danger small">Aviso de Incompatibilidade Criptográfica</strong>
+          </div>
+          <div class="small text-muted" style="word-break:break-all">
+            Hash SHA-256 do arquivo enviado: <code>{{ result.uploaded_hash }}</code>
+          </div>
+        </div>
+        {% endif %}
+        <a href="/validar" class="btn-primary-sm"
+          style="padding:10px 22px;font-size:14px;text-decoration:none;display:inline-block">
+          <i class="bi bi-arrow-repeat me-1"></i> Tentar Outro Documento
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- Instruções Iniciais quando não há código na URL -->
+    <div class="val-card text-center py-5">
+      <div class="val-scan-icon">
+        <i class="bi bi-qr-code-scan"></i>
+      </div>
+      <h5 style="font-weight:800;color:var(--navy);margin-bottom:8px">Validação Instantânea por QR Code ou Código</h5>
+      <p style="color:var(--muted);font-size:14px;max-width:560px;margin:0 auto 20px">
+        Todos os documentos gerados pelo Estagify contêm um QR Code oficial e código alfanumérico no cabeçalho ou
+        rodapé.
+        Aponte a câmera do seu smartphone para o QR Code impresso no relatório ou digite o código acima para validar sua
+        integridade e autenticidade jurídica.
+      </p>
+      <div class="d-inline-flex align-items-center gap-2 px-3 py-2"
+        style="background:var(--light-bg);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;color:var(--muted)">
+        <i class="bi bi-shield-check text-success"></i> Compatível com os padrões ETEC / Centro Paula Souza e Lei nº
+        11.788/2008.
+      </div>
+    </div>
+    {% endif %}
+
+  </main>
+
+  <!-- Rodapé Estagify -->
+  <footer class="footer-estagify" style="padding:32px 0 24px;margin-top:auto">
+    <div class="container d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div style="font-size:13px">
+        Estagify © 2026 — Plataforma de Gestão e Certificação Digital de Estágios
+      </div>
+      <div style="font-size:13px">
+        ETEC Vasco Antônio Venchiarutti · Jundiaí/SP
+      </div>
+    </div>
+  </footer>
+
+</body>
+
+</html>
