@@ -3,6 +3,7 @@
 let currentUser = null;
 let currentInternship = null;
 let schoolReportsCache = [];
+let schoolInternshipsCache = [];
 
 // ─── NAVEGACAO DE PAGINAS ───
 function showPage(id) {
@@ -15,6 +16,8 @@ function showPage(id) {
 }
 
 function logout() {
+  // Destrói a sessão Flask-Login (usada pelo painel admin)
+  fetch('/api/session/logout', { method: 'POST' }).catch(() => {});
   api.setToken(null);
   currentUser = null;
   currentInternship = null;
@@ -124,21 +127,107 @@ async function doRegister() {
   }
 }
 
+function showForgotPassword() {
+  const loginEmail = document.getElementById('login-email')?.value?.trim();
+  const forgotEmail = document.getElementById('forgot-email');
+  if (forgotEmail && loginEmail) {
+    forgotEmail.value = loginEmail;
+  }
+  toggleAuthTab('forgot');
+}
+
 function toggleAuthTab(tab) {
   const loginForm = document.getElementById('form-login');
   const regForm = document.getElementById('form-register');
+  const forgotForm = document.getElementById('form-forgot');
   const tabLogin = document.getElementById('tab-login');
   const tabReg = document.getElementById('tab-register');
+  const tabsContainer = document.getElementById('auth-tabs-container');
+
   if (tab === 'login') {
     if (loginForm) loginForm.style.display = 'block';
     if (regForm) regForm.style.display = 'none';
+    if (forgotForm) forgotForm.style.display = 'none';
+    if (tabsContainer) tabsContainer.style.display = 'flex';
     if (tabLogin) tabLogin.classList.add('active');
     if (tabReg) tabReg.classList.remove('active');
-  } else {
+  } else if (tab === 'register') {
     if (loginForm) loginForm.style.display = 'none';
     if (regForm) regForm.style.display = 'block';
+    if (forgotForm) forgotForm.style.display = 'none';
+    if (tabsContainer) tabsContainer.style.display = 'flex';
     if (tabLogin) tabLogin.classList.remove('active');
     if (tabReg) tabReg.classList.add('active');
+    if (typeof onRegisterRoleChange === 'function') onRegisterRoleChange();
+  } else if (tab === 'forgot') {
+    if (loginForm) loginForm.style.display = 'none';
+    if (regForm) regForm.style.display = 'none';
+    if (forgotForm) forgotForm.style.display = 'block';
+    if (tabsContainer) tabsContainer.style.display = 'none';
+    if (tabLogin) tabLogin.classList.remove('active');
+    if (tabReg) tabReg.classList.remove('active');
+  }
+}
+
+async function doResetPassword() {
+  const email = document.getElementById('forgot-email')?.value?.trim();
+  const identifier = document.getElementById('forgot-identifier')?.value?.trim();
+  const password = document.getElementById('forgot-password')?.value;
+  const passwordConfirm = document.getElementById('forgot-password-confirm')?.value;
+
+  if (!email || !identifier || !password) {
+    toast('⚠️ Preencha o e-mail, RM/CNPJ e a nova senha.');
+    return;
+  }
+
+  if (password.length < 6) {
+    toast('⚠️ A nova senha deve ter no mínimo 6 caracteres.');
+    return;
+  }
+
+  if (password !== passwordConfirm) {
+    toast('⚠️ A confirmação da senha não confere com a nova senha.');
+    return;
+  }
+
+  const btn = document.getElementById('btn-forgot-submit');
+  const originalText = btn ? btn.innerHTML : '';
+
+  try {
+    if (btn) {
+      btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Redefinindo senha...';
+      btn.disabled = true;
+    }
+
+    const res = await api.resetPassword({
+      email,
+      identifier,
+      new_password: password
+    });
+
+    toast(res.message || '✅ Senha redefinida com sucesso!');
+
+    // Limpa campos e volta para login
+    const loginEmail = document.getElementById('login-email');
+    if (loginEmail) loginEmail.value = email;
+    const loginPass = document.getElementById('login-password');
+    if (loginPass) {
+      loginPass.value = '';
+    }
+
+    const forgotPass = document.getElementById('forgot-password');
+    if (forgotPass) forgotPass.value = '';
+    const forgotPassConf = document.getElementById('forgot-password-confirm');
+    if (forgotPassConf) forgotPassConf.value = '';
+
+    toggleAuthTab('login');
+  } catch (error) {
+    toast('❌ ' + error.message);
+  } finally {
+    if (btn) {
+      btn.innerHTML = originalText || '<i class="bi bi-key-fill"></i> Redefinir minha senha';
+      btn.disabled = false;
+    }
   }
 }
 
@@ -258,6 +347,285 @@ function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+// ─── FORMATAÇÃO CPF / CNPJ ───
+function formatCpfCnpj(val) {
+  if (!val) return '';
+  const digits = String(val).replace(/\D/g, '');
+  if (!digits) return String(val);
+  if (digits.length <= 11) {
+    const d = digits;
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return d.replace(/(\d{3})(\d+)/, '$1.$2');
+    if (d.length <= 9) return d.replace(/(\d{3})(\d{3})(\d+)/, '$1.$2.$3');
+    return d.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+  } else {
+    const d = digits.slice(0, 14);
+    if (d.length <= 2) return d;
+    if (d.length <= 5) return d.replace(/(\d{2})(\d+)/, '$1.$2');
+    if (d.length <= 8) return d.replace(/(\d{2})(\d{3})(\d+)/, '$1.$2.$3');
+    if (d.length <= 12) return d.replace(/(\d{2})(\d{3})(\d{3})(\d+)/, '$1.$2.$3/$4');
+    return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{1,2})/, '$1.$2.$3/$4-$5');
+  }
+}
+
+// ─── MODAL DE NOVO ESTÁGIO (VÍNCULO DO ALUNO) ───
+let cachedCompanies = [];
+let cachedInstitutions = [];
+
+async function openNewInternshipModal() {
+  const modal = document.getElementById('modal-new-internship');
+  if (!modal) return;
+
+  const compSelect = document.getElementById('intern-company-select');
+  const instSelect = document.getElementById('intern-institution-select');
+  const startDateInput = document.getElementById('intern-start-date');
+  const endDateInput = document.getElementById('intern-end-date');
+  const weeklyInput = document.getElementById('intern-weekly-hours');
+
+  // Preenche datas padrão: início hoje, término em 6 meses
+  const today = new Date();
+  const startIso = today.toISOString().split('T')[0];
+  const sixMonthsLater = new Date(today);
+  sixMonthsLater.setMonth(sixMonthsLater.getMonth() + 6);
+  const endIso = sixMonthsLater.toISOString().split('T')[0];
+
+  if (startDateInput && !startDateInput.value) startDateInput.value = startIso;
+  if (endDateInput && !endDateInput.value) endDateInput.value = endIso;
+  if (weeklyInput && !weeklyInput.value) weeklyInput.value = '20';
+
+  updateInternshipHoursCalc();
+  modal.style.display = 'flex';
+
+  try {
+    if (compSelect) {
+      compSelect.innerHTML = '<option value="">Carregando empresas cadastradas...</option>';
+    }
+    if (instSelect) {
+      instSelect.innerHTML = '<option value="">Carregando instituições...</option>';
+    }
+
+    // Carrega empresas cadastradas
+    if (compSelect) {
+      try {
+        const compRes = await api.getCompanies({ per_page: 100 });
+        cachedCompanies = Array.isArray(compRes?.companies) ? compRes.companies : (Array.isArray(compRes) ? compRes : []);
+        if (cachedCompanies.length === 0) {
+          compSelect.innerHTML = '<option value="">Nenhuma empresa cadastrada no sistema</option>';
+        } else {
+          compSelect.innerHTML = '<option value="">Selecione a empresa concedente...</option>' +
+            cachedCompanies.map(c => `
+              <option value="${c.id}">${c.corporate_name}${c.trade_name ? ' (' + c.trade_name + ')' : ''} — CNPJ: ${formatCpfCnpj(c.cnpj)}</option>
+            `).join('');
+        }
+      } catch (cErr) {
+        console.error('Erro ao buscar empresas:', cErr);
+        compSelect.innerHTML = '<option value="">Erro ao carregar empresas</option>';
+      }
+    }
+
+    // Carrega instituições cadastradas
+    if (instSelect) {
+      try {
+        const instRes = await api.getInstitutions();
+        cachedInstitutions = Array.isArray(instRes?.institutions) ? instRes.institutions : (Array.isArray(instRes) ? instRes : []);
+        if (cachedInstitutions.length === 0) {
+          instSelect.innerHTML = '<option value="">Nenhuma instituição cadastrada</option>';
+        } else {
+          instSelect.innerHTML = cachedInstitutions.map((i, idx) => `
+            <option value="${i.id}" ${idx === 0 ? 'selected' : ''}>${i.name} — CNPJ: ${formatCpfCnpj(i.cnpj)}</option>
+          `).join('');
+        }
+      } catch (iErr) {
+        console.error('Erro ao buscar instituições:', iErr);
+        instSelect.innerHTML = '<option value="">Erro ao carregar instituições</option>';
+      }
+    }
+  } catch (err) {
+    console.error('Erro ao carregar opções para novo estágio:', err);
+    if (compSelect && (!compSelect.value || compSelect.innerHTML.includes('Carregando'))) {
+      compSelect.innerHTML = '<option value="">Erro ao carregar empresas. Tente novamente.</option>';
+    }
+    if (instSelect && (!instSelect.value || instSelect.innerHTML.includes('Carregando'))) {
+      instSelect.innerHTML = '<option value="">Erro ao carregar instituições. Tente novamente.</option>';
+    }
+    toast('⚠️ Erro ao carregar empresas ou instituições.');
+  }
+}
+
+function closeNewInternshipModal() {
+  const modal = document.getElementById('modal-new-internship');
+  if (modal) modal.style.display = 'none';
+}
+
+function updateInternshipHoursCalc() {
+  const startVal = document.getElementById('intern-start-date')?.value;
+  const endVal = document.getElementById('intern-end-date')?.value;
+  const weeklyVal = parseInt(document.getElementById('intern-weekly-hours')?.value || '20', 10);
+  const calcEl = document.getElementById('intern-total-hours-calc');
+
+  if (!calcEl) return;
+  if (!startVal || !endVal) {
+    calcEl.textContent = '-- horas';
+    return;
+  }
+
+  const start = new Date(startVal);
+  const end = new Date(endVal);
+  if (end <= start) {
+    calcEl.textContent = 'Data inválida (término anterior ao início)';
+    calcEl.className = 'text-danger';
+    return;
+  }
+
+  const diffDays = (end - start) / (1000 * 60 * 60 * 24);
+  const weeks = diffDays / 7;
+  const totalHours = Math.max(1, Math.round(weeks * (weeklyVal || 20)));
+
+  if (diffDays > 730) {
+    calcEl.textContent = `${totalHours} horas (Atenção: superior a 2 anos — Art. 11 da Lei 11.788/2008)`;
+    calcEl.className = 'text-warning';
+    return;
+  }
+
+  if (weeklyVal > 30) {
+    calcEl.textContent = `${totalHours} horas (Atenção: excede 30h/sem — Art. 10 da Lei 11.788/2008)`;
+    calcEl.className = 'text-warning';
+    return;
+  }
+
+  calcEl.textContent = `${totalHours} horas estimadas`;
+  calcEl.className = 'text-success';
+}
+
+function renderInternshipStepper(status) {
+  const container = document.getElementById('student-internship-stepper');
+  if (!container) return;
+
+  const steps = [
+    { id: 'submitted', label: '1. Proposta', desc: 'Enviada' },
+    { id: 'company', label: '2. Empresa', desc: 'Aprovação' },
+    { id: 'school', label: '3. ETEC VAV', desc: 'Homologação' },
+    { id: 'active', label: '4. Vigência', desc: 'PAdES / Ativo' }
+  ];
+
+  let currentStepIdx = 0;
+  if (status === 'pending') {
+    currentStepIdx = 1;
+  } else if (status === 'under_review') {
+    currentStepIdx = 2;
+  } else if (status === 'active' || status === 'completed') {
+    currentStepIdx = 3;
+  } else if (status === 'rejected') {
+    currentStepIdx = 1;
+  }
+
+  container.innerHTML = steps.map((s, idx) => {
+    let stateClass = '';
+    let iconContent = idx + 1;
+    if (idx < currentStepIdx || (status === 'active' && idx === 3) || status === 'completed') {
+      stateClass = 'completed';
+      iconContent = '<i class="bi bi-check-lg"></i>';
+    } else if (idx === currentStepIdx) {
+      stateClass = (status === 'rejected') ? 'active text-danger' : 'active';
+      iconContent = (status === 'rejected') ? '<i class="bi bi-x-lg"></i>' : (idx + 1);
+    }
+    return `
+      <div class="stepper-item ${stateClass}">
+        <div class="stepper-circle">${iconContent}</div>
+        <div class="stepper-label">${s.label}<br><span class="text-muted" style="font-size:9px;font-weight:400">${s.desc}</span></div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function submitNewInternship() {
+  const companyId = document.getElementById('intern-company-select')?.value;
+  const institutionId = document.getElementById('intern-institution-select')?.value;
+  const sector = document.getElementById('intern-sector')?.value?.trim();
+  const startDate = document.getElementById('intern-start-date')?.value;
+  const endDate = document.getElementById('intern-end-date')?.value;
+  const weeklyHours = parseInt(document.getElementById('intern-weekly-hours')?.value, 10);
+  const supervisorName = document.getElementById('intern-supervisor-name')?.value?.trim();
+  const supervisorRole = document.getElementById('intern-supervisor-role')?.value?.trim();
+  const supervisorCpf = document.getElementById('intern-supervisor-cpf')?.value?.trim();
+  const observations = document.getElementById('intern-observations')?.value?.trim();
+
+  if (!companyId) {
+    toast('⚠️ Selecione a empresa concedente.');
+    return;
+  }
+  if (!institutionId) {
+    toast('⚠️ Selecione a instituição de ensino.');
+    return;
+  }
+  if (!sector) {
+    toast('⚠️ Informe a área / setor de atuação.');
+    return;
+  }
+  if (!startDate || !endDate) {
+    toast('⚠️ Informe as datas de início e término.');
+    return;
+  }
+  if (endDate <= startDate) {
+    toast('⚠️ A data de término deve ser posterior à data de início.');
+    return;
+  }
+  if (!weeklyHours || weeklyHours <= 0) {
+    toast('⚠️ A carga horária semanal deve ser maior que zero.');
+    return;
+  }
+  if (!supervisorName) {
+    toast('⚠️ Informe o nome do supervisor na empresa.');
+    return;
+  }
+  if (!supervisorRole) {
+    toast('⚠️ Informe o cargo do supervisor.');
+    return;
+  }
+
+  if (weeklyHours > 30) {
+    if (!confirm('Aviso de Conformidade (Lei nº 11.788/2008, Art. 10):\nA carga horária semanal informada (' + weeklyHours + 'h) ultrapassa o limite padrão de 30 horas semanais para alunos de ensino técnico.\n\nDeseja enviar mesmo assim?')) {
+      return;
+    }
+  }
+
+  const btn = document.getElementById('btn-submit-new-internship');
+  const origHtml = btn ? btn.innerHTML : '';
+
+  try {
+    if (btn) {
+      btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Enviando solicitação...';
+      btn.disabled = true;
+    }
+
+    await api.createInternship({
+      company_id: companyId,
+      institution_id: institutionId,
+      sector: sector,
+      start_date: startDate,
+      end_date: endDate,
+      weekly_hours: weeklyHours,
+      supervisor_name: supervisorName,
+      supervisor_role: supervisorRole,
+      supervisor_cpf: supervisorCpf,
+      observations: observations
+    });
+
+    toast('🎉 Solicitação de estágio enviada com sucesso! A empresa foi notificada para aprovação.');
+    closeNewInternshipModal();
+    await loadStudentData();
+    showStudentSection('overview');
+
+  } catch (err) {
+    toast('❌ ' + err.message);
+  } finally {
+    if (btn) {
+      btn.innerHTML = origHtml || '<i class="bi bi-send-fill me-1"></i> Solicitar Vínculo de Estágio';
+      btn.disabled = false;
+    }
+  }
+}
+
 // ─── INTEGRACAO DO ALUNO (STUDENT) ───
 async function loadStudentData() {
   try {
@@ -292,9 +660,17 @@ async function loadStudentData() {
     // Busca estágios
     const internshipsData = await api.getInternships();
     const internships = internshipsData.internships || [];
+    schoolInternshipsCache = internships;
     currentInternship = internships[0] || null;
 
+    const noInternBanner = document.getElementById('student-no-internship-banner');
+    const infoBox = document.getElementById('student-internship-info-box');
+    const statusEl = document.getElementById('student-internship-status');
+
     if (currentInternship) {
+      if (noInternBanner) noInternBanner.style.display = 'none';
+      if (infoBox) infoBox.style.display = 'block';
+
       const compName = currentInternship.company_name || 'Empresa Vinculada';
       const supName = currentInternship.supervisor_name || 'Supervisor Responsável';
       const sector = currentInternship.sector || 'Desenvolvimento';
@@ -311,6 +687,23 @@ async function loadStudentData() {
       const endEl = document.getElementById('student-internship-end');
       if (endEl) endEl.textContent = formatDate(currentInternship.end_date);
 
+      if (statusEl) {
+        if (currentInternship.status === 'pending') {
+          statusEl.innerHTML = '<span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i> Aguarda Empresa</span>';
+        } else if (currentInternship.status === 'under_review') {
+          statusEl.innerHTML = '<span class="badge bg-info text-dark"><i class="bi bi-hourglass-split me-1"></i> Aguarda Escola</span>';
+        } else if (currentInternship.status === 'active') {
+          statusEl.innerHTML = '<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i> Ativo</span>';
+        } else if (currentInternship.status === 'rejected') {
+          statusEl.innerHTML = '<span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i> Recusado</span>';
+        } else {
+          statusEl.innerHTML = `<span class="badge bg-secondary">${currentInternship.status}</span>`;
+        }
+      }
+
+      // Renderiza Stepper Tripartite do Estágio
+      renderInternshipStepper(currentInternship.status);
+
       // Preenche form novo relatório
       const repInternId = document.getElementById('rep-internship-id');
       if (repInternId) repInternId.value = currentInternship.id;
@@ -318,6 +711,21 @@ async function loadStudentData() {
       if (repCompName) repCompName.value = compName;
       const repSupName = document.getElementById('rep-supervisor-name');
       if (repSupName) repSupName.value = supName;
+    } else {
+      if (noInternBanner) noInternBanner.style.display = 'block';
+      if (infoBox) infoBox.style.display = 'none';
+
+      const compEl = document.getElementById('student-internship-company');
+      if (compEl) compEl.textContent = 'Sem estágio vinculado';
+      const supEl = document.getElementById('student-internship-supervisor');
+      if (supEl) supEl.textContent = 'Supervisor: --';
+      const secEl = document.getElementById('student-internship-sector');
+      if (secEl) secEl.textContent = 'Área: --';
+      const startEl = document.getElementById('student-internship-start');
+      if (startEl) startEl.textContent = '--/--/----';
+      const endEl = document.getElementById('student-internship-end');
+      if (endEl) endEl.textContent = '--/--/----';
+      if (statusEl) statusEl.innerHTML = '';
     }
 
     // Busca relatórios
@@ -472,7 +880,7 @@ function reportNextStep(step) {
     const nameInput = document.getElementById('student-signer-name');
     if (nameInput && !nameInput.value) nameInput.value = sName;
     const cpfInput = document.getElementById('student-signer-cpf');
-    if (cpfInput && !cpfInput.value) cpfInput.value = sCpf;
+    if (cpfInput && !cpfInput.value) cpfInput.value = formatMaskValue(sCpf, 'cpf');
     const courseInput = document.getElementById('student-signer-course');
     if (courseInput && !courseInput.value) courseInput.value = 'Técnico em Informática para Internet';
     const dateInput = document.getElementById('student-signer-date');
@@ -791,7 +1199,7 @@ async function openReviewAndSignModal(reportId, role) {
     if (roleLabel) roleLabel.textContent = 'Cargo / Função na Empresa';
 
     if (nameInput) nameInput.value = (currentInternship && currentInternship.supervisor_name) || (currentUser ? currentUser.name : '');
-    if (cpfInput) cpfInput.value = (currentInternship && currentInternship.supervisor_cpf) || '';
+    if (cpfInput) cpfInput.value = formatMaskValue((currentInternship && currentInternship.supervisor_cpf) || '', 'cpf');
     if (roleInput) roleInput.value = (currentInternship && currentInternship.supervisor_role) || 'Supervisor(a) de Estágio';
 
     if (confirmText) confirmText.textContent = 'Declaro sob as penas da lei que revisei o relatório em PDF acima e atesto a veracidade das atividades e cumprimento da carga horária informada.';
@@ -803,7 +1211,7 @@ async function openReviewAndSignModal(reportId, role) {
     if (roleLabel) roleLabel.textContent = 'Função na Instituição de Ensino';
 
     if (nameInput) nameInput.value = (currentUser ? currentUser.name : 'Coordenador(a) de Estágios');
-    if (cpfInput) cpfInput.value = (currentUser && currentUser.identifier) || '';
+    if (cpfInput) cpfInput.value = formatMaskValue((currentUser && currentUser.identifier) || '', 'cpf-cnpj');
     if (roleInput) roleInput.value = 'Coordenador(a) de Estágios';
 
     if (confirmText) confirmText.textContent = 'Homologo este relatório de estágio e autorizo a emissão de certificação digital PAdES / ICP-Brasil no documento oficial.';
@@ -815,7 +1223,7 @@ async function openReviewAndSignModal(reportId, role) {
     if (roleLabel) roleLabel.textContent = 'Curso / Habilitação Profissional';
 
     if (nameInput) nameInput.value = (currentUser ? currentUser.name : '');
-    if (cpfInput) cpfInput.value = (currentUser && currentUser.identifier) || '';
+    if (cpfInput) cpfInput.value = formatMaskValue((currentUser && currentUser.identifier) || '', 'cpf');
     if (roleInput) roleInput.value = 'Técnico em Informática para Internet';
 
     if (confirmText) confirmText.textContent = 'Declaro sob as penas da lei que revisei o relatório em PDF acima e atesto a veracidade das atividades e cumprimento da carga horária informada.';
@@ -955,6 +1363,8 @@ function closePdfViewer() {
   const modal = document.getElementById('pdf-viewer-modal');
   const iframe = document.getElementById('pdf-viewer-frame');
   const footerEl = document.getElementById('pdf-viewer-footer');
+  const container = modal?.querySelector('.pdf-modal-container');
+  const fsIcon = document.getElementById('pdf-fullscreen-icon');
   currentReviewReportId = null;
   currentReviewRole = null;
 
@@ -965,7 +1375,33 @@ function closePdfViewer() {
     iframe.src = 'about:blank';
   }
   if (footerEl) footerEl.style.display = 'none';
-  if (modal) modal.style.display = 'none';
+  if (modal) {
+    modal.style.display = 'none';
+    modal.classList.remove('fullscreen-backdrop');
+  }
+  if (container) container.classList.remove('fullscreen');
+  if (fsIcon) {
+    fsIcon.classList.remove('bi-fullscreen-exit');
+    fsIcon.classList.add('bi-arrows-fullscreen');
+  }
+}
+
+function togglePdfFullscreen() {
+  const modal = document.getElementById('pdf-viewer-modal');
+  const container = modal?.querySelector('.pdf-modal-container');
+  const fsIcon = document.getElementById('pdf-fullscreen-icon');
+  if (!container) return;
+  const isFs = container.classList.toggle('fullscreen');
+  if (modal) modal.classList.toggle('fullscreen-backdrop', isFs);
+  if (fsIcon) {
+    if (isFs) {
+      fsIcon.classList.remove('bi-arrows-fullscreen');
+      fsIcon.classList.add('bi-fullscreen-exit');
+    } else {
+      fsIcon.classList.remove('bi-fullscreen-exit');
+      fsIcon.classList.add('bi-arrows-fullscreen');
+    }
+  }
 }
 
 // ─── INTEGRACAO DA EMPRESA (COMPANY) ───
@@ -992,6 +1428,15 @@ async function loadCompanyData() {
     const internshipsData = await api.getInternships();
     const internships = internshipsData.internships || [];
 
+    // Busca solicitações de estágio pendentes de aprovação da empresa
+    let pendingInternships = [];
+    try {
+      const pData = await api.getPendingInternships();
+      pendingInternships = pData.internships || [];
+    } catch (e) {
+      console.warn('Erro ao buscar propostas pendentes:', e);
+    }
+
     const pendingReports = reports.filter(r => r.status === 'sent');
     const approvedReports = reports.filter(r => r.status === 'company_approved' || r.status === 'signed' || r.status === 'school_approved');
     const signedReports = reports.filter(r => r.status === 'signed' || r.status === 'school_approved');
@@ -1000,7 +1445,7 @@ async function loadCompanyData() {
     const kpiInterns = document.getElementById('company-kpi-interns');
     if (kpiInterns) kpiInterns.textContent = internships.length;
     const kpiPending = document.getElementById('company-kpi-pending');
-    if (kpiPending) kpiPending.textContent = pendingReports.length;
+    if (kpiPending) kpiPending.textContent = pendingReports.length + pendingInternships.length;
     const kpiApproved = document.getElementById('company-kpi-approved');
     if (kpiApproved) kpiApproved.textContent = approvedReports.length;
     const kpiSigs = document.getElementById('company-kpi-signatures');
@@ -1008,9 +1453,56 @@ async function loadCompanyData() {
 
     // Atualiza Badge
     const pendingBadge = document.getElementById('company-pending-badge');
-    if (pendingBadge) pendingBadge.textContent = pendingReports.length;
+    if (pendingBadge) pendingBadge.textContent = pendingReports.length + pendingInternships.length;
 
-    // Atualiza tabela recente de aprovação (Overview)
+    // Renderiza novas solicitações de estágio pendentes (Overview)
+    const pCard = document.getElementById('company-pending-internships-card');
+    const pList = document.getElementById('company-pending-internships-tbody');
+    const pBadge = document.getElementById('company-internships-badge');
+    const pFullWrapper = document.getElementById('company-pending-internships-wrapper');
+    const pFullList = document.getElementById('company-pending-internships-full');
+
+    if (pBadge) pBadge.textContent = pendingInternships.length;
+
+    const renderPendingItem = (i) => `
+      <div style="background:#fff;border:1.5px solid var(--border);border-left:4px solid var(--warning);border-radius:var(--radius-md);padding:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="avatar-sm" style="width:44px;height:44px;font-size:16px;background:linear-gradient(135deg,var(--sky),var(--blue))">${getInitials(i.student_name || 'Aluno')}</div>
+          <div>
+            <div style="font-weight:700;color:var(--navy);font-size:15px">${i.student_name || 'Aluno'} <span style="font-size:12px;color:var(--muted);font-weight:normal">(RM ${i.student_identifier || '--'})</span></div>
+            <div style="font-size:13px;color:var(--muted)">Instituição: <strong>${i.institution_name || 'Instituição de Ensino'}</strong> · Área: <strong>${i.sector || 'Geral'}</strong></div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">Período: ${formatDate(i.start_date)} a ${formatDate(i.end_date)} · ${i.weekly_hours || 20}h/sem (${i.total_hours || '--'}h estimadas)</div>
+            ${i.supervisor_name ? `<div style="font-size:12px;color:var(--muted)">Supervisor indicado: <strong>${i.supervisor_name}</strong> (${i.supervisor_role || 'Supervisor'})</div>` : ''}
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="btn-primary-sm" onclick="companyApproveInternship('${i.id}')" style="background:var(--success);border-color:var(--success);padding:8px 16px;font-size:13px"><i class="bi bi-check2-circle me-1"></i> Aprovar Vínculo</button>
+          <button class="btn-danger-sm" onclick="companyRejectInternship('${i.id}')" style="padding:8px 14px;font-size:13px"><i class="bi bi-x-circle me-1"></i> Recusar</button>
+        </div>
+      </div>
+    `;
+
+    if (pCard && pList) {
+      if (pendingInternships.length > 0) {
+        pCard.style.display = 'block';
+        pList.innerHTML = pendingInternships.map(renderPendingItem).join('');
+      } else {
+        pCard.style.display = 'none';
+        pList.innerHTML = '';
+      }
+    }
+
+    if (pFullWrapper && pFullList) {
+      if (pendingInternships.length > 0) {
+        pFullWrapper.style.display = 'block';
+        pFullList.innerHTML = pendingInternships.map(renderPendingItem).join('');
+      } else {
+        pFullWrapper.style.display = 'none';
+        pFullList.innerHTML = '';
+      }
+    }
+
+    // Atualiza tabela recente de aprovação de relatórios (Overview)
     const recentTbody = document.getElementById('company-recent-reports-tbody');
     if (recentTbody) {
       if (pendingReports.length === 0) {
@@ -1041,7 +1533,7 @@ async function loadCompanyData() {
       }
     }
 
-    // Atualiza Fila de Aprovação (Cards)
+    // Atualiza Fila de Aprovação (Cards de Relatórios)
     const pendingList = document.getElementById('company-pending-list');
     if (pendingList) {
       if (pendingReports.length === 0) {
@@ -1066,33 +1558,70 @@ async function loadCompanyData() {
       }
     }
 
-    // Atualiza Estagiários Vinculados
+    // Atualiza Estagiários Vinculados com status e botões de ação
     const internsList = document.getElementById('company-interns-list');
     if (internsList) {
       if (internships.length === 0) {
         internsList.innerHTML = '<div class="col-12" style="text-align:center;color:var(--muted);padding:30px">Nenhum estagiário vinculado no momento.</div>';
       } else {
-        internsList.innerHTML = internships.map(i => `
+        internsList.innerHTML = internships.map(i => {
+          let statusBadge = '<span class="status-badge approved">Ativo</span>';
+          let actionsHtml = '';
+          if (i.status === 'pending') {
+            statusBadge = '<span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i> Aguardando Aprovação</span>';
+            actionsHtml = `<button class="btn-primary-sm mt-3 w-100" onclick="companyApproveInternship('${i.id}')" style="background:var(--success);font-size:12px;padding:6px 12px"><i class="bi bi-check2 me-1"></i> Aprovar Vínculo</button>`;
+          } else if (i.status === 'under_review') {
+            statusBadge = '<span class="badge bg-info text-dark"><i class="bi bi-hourglass-split me-1"></i> Aguarda Escola</span>';
+          } else if (i.status === 'rejected') {
+            statusBadge = '<span class="badge bg-danger">Recusado</span>';
+          }
+          return `
           <div class="col-md-4">
             <div style="background:#fff;border:1.5px solid var(--border);border-radius:var(--radius-md);padding:24px;text-align:center">
               <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--sky),var(--blue));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;margin:0 auto 16px">
                 ${getInitials(i.student_name || 'Aluno')}
               </div>
               <div style="font-weight:700;font-size:16px;color:var(--navy)">${i.student_name || 'Aluno'}</div>
-              <div style="font-size:13px;color:var(--muted);margin-bottom:12px">${i.sector || 'Desenvolvimento'}</div>
-              <span class="status-badge approved">Ativo</span>
-              <div style="margin-top:16px;font-size:13px;color:var(--muted)">${i.total_hours || 400}h estimadas</div>
+              <div style="font-size:13px;color:var(--muted);margin-bottom:8px">${i.sector || 'Desenvolvimento'}</div>
+              <div style="margin-bottom:12px">${statusBadge}</div>
+              <div style="font-size:12px;color:var(--muted)">${formatDate(i.start_date)} a ${formatDate(i.end_date)}</div>
+              <div style="margin-top:12px;font-size:13px;color:var(--muted)">${i.total_hours || 400}h estimadas (${i.weekly_hours || 20}h/sem)</div>
               <div style="height:6px;background:var(--light-bg);border-radius:100px;margin-top:8px;overflow:hidden">
                 <div style="height:100%;width:75%;background:linear-gradient(90deg,var(--sky),var(--mint));border-radius:100px"></div>
               </div>
+              ${actionsHtml}
             </div>
           </div>
-        `).join('');
+        `}).join('');
       }
     }
 
   } catch (error) {
     console.error('Erro ao carregar dados da empresa:', error);
+  }
+}
+
+async function companyApproveInternship(internshipId) {
+  try {
+    toast('⏳ Aprovando proposta de estágio...');
+    await api.approveInternship(internshipId);
+    toast('✅ Estágio aprovado com sucesso! Proposta enviada para homologação da escola.');
+    await loadCompanyData();
+  } catch (err) {
+    toast('❌ ' + err.message);
+  }
+}
+
+async function companyRejectInternship(internshipId) {
+  const reason = prompt('Informe a justificativa da recusa:') || '';
+  if (!reason.trim()) return;
+  try {
+    toast('⏳ Registrando recusa...');
+    await api.rejectInternship(internshipId, reason);
+    toast('⚠️ Solicitação de estágio recusada.');
+    await loadCompanyData();
+  } catch (err) {
+    toast('❌ ' + err.message);
   }
 }
 
@@ -1144,6 +1673,16 @@ async function loadSchoolData() {
     // Busca estágios
     const internshipsData = await api.getInternships();
     const internships = internshipsData.internships || [];
+    schoolInternshipsCache = internships;
+
+    // Busca estágios pendentes da escola (sob análise escolar - under_review)
+    let pendingInternshipsSchool = [];
+    try {
+      const pRes = await api.getPendingInternships();
+      pendingInternshipsSchool = pRes.internships || [];
+    } catch (e) {
+      console.warn('Erro ao buscar estágios pendentes da escola:', e);
+    }
 
     const pendingSchool = schoolReportsCache.filter(r => r.status === 'company_approved');
     const signedReports = schoolReportsCache.filter(r => r.status === 'signed' || r.status === 'school_approved');
@@ -1152,7 +1691,7 @@ async function loadSchoolData() {
     const kpiStudents = document.getElementById('school-kpi-students');
     if (kpiStudents) kpiStudents.textContent = internships.length;
     const kpiPending = document.getElementById('school-kpi-pending');
-    if (kpiPending) kpiPending.textContent = pendingSchool.length;
+    if (kpiPending) kpiPending.textContent = pendingSchool.length + pendingInternshipsSchool.length;
     const kpiCompanies = document.getElementById('school-kpi-companies');
     if (kpiCompanies) kpiCompanies.textContent = new Set(internships.map(i => i.company_id)).size || 1;
     const kpiSigned = document.getElementById('school-kpi-signed');
@@ -1160,12 +1699,12 @@ async function loadSchoolData() {
 
     // Badge
     const pendingBadge = document.getElementById('school-pending-badge');
-    if (pendingBadge) pendingBadge.textContent = pendingSchool.length;
+    if (pendingBadge) pendingBadge.textContent = pendingSchool.length + pendingInternshipsSchool.length;
 
     // Progresso dos Estágios no Overview
     const totalReports = Math.max(schoolReportsCache.length, 1);
     const pctSigned = Math.round((signedReports.length / totalReports) * 100);
-    const pctPending = Math.round((pendingSchool.length / totalReports) * 100);
+    const pctPending = Math.round(((pendingSchool.length + pendingInternshipsSchool.length) / totalReports) * 100);
     const pctActive = Math.max(0, 100 - pctSigned - pctPending);
 
     const txtCompleted = document.getElementById('school-pct-completed');
@@ -1179,17 +1718,32 @@ async function loadSchoolData() {
     if (barActive) barActive.style.width = `${pctActive}%`;
 
     const txtPending = document.getElementById('school-pct-pending');
-    if (txtPending) txtPending.textContent = `${pctPending}% (${pendingSchool.length})`;
+    if (txtPending) txtPending.textContent = `${pctPending}% (${pendingSchool.length + pendingInternshipsSchool.length})`;
     const barPending = document.getElementById('school-bar-pending');
     if (barPending) barPending.style.width = `${pctPending}%`;
 
     // Lista rápida de pendências (Overview)
     const overviewPending = document.getElementById('school-overview-pending-list');
     if (overviewPending) {
-      if (pendingSchool.length === 0) {
-        overviewPending.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px">Nenhuma pendência para a escola.</div>';
-      } else {
-        overviewPending.innerHTML = pendingSchool.slice(0, 4).map(r => `
+      const allPendingItems = [];
+
+      // Adiciona propostas de estágio pendentes de homologação institucional
+      pendingInternshipsSchool.forEach(i => {
+        allPendingItems.push(`
+          <div class="notif-item" style="border-left:3px solid var(--warning)">
+            <div class="avatar-sm" style="flex-shrink:0;background:linear-gradient(135deg,var(--sky),var(--blue))">${getInitials(i.student_name || 'Aluno')}</div>
+            <div style="flex:1">
+              <div class="notif-text"><strong>${i.student_name || 'Aluno'}</strong> — Termo de Estágio (${i.company_name || 'Empresa'})</div>
+              <div class="notif-time">Aprovado pela Empresa · Aguarda Homologação Escolar</div>
+            </div>
+            <button class="btn-primary-sm" onclick="schoolApproveInternship('${i.id}')" style="background:var(--success);border-color:var(--success);flex-shrink:0;font-size:12px;padding:6px 12px"><i class="bi bi-shield-check me-1"></i> Homologar Estágio</button>
+          </div>
+        `);
+      });
+
+      // Adiciona relatórios pendentes de homologação
+      pendingSchool.slice(0, 4).forEach(r => {
+        allPendingItems.push(`
           <div class="notif-item">
             <div class="avatar-sm" style="flex-shrink:0">${getInitials(r.student_name || 'Aluno')}</div>
             <div style="flex:1">
@@ -1198,7 +1752,13 @@ async function loadSchoolData() {
             </div>
             <button class="btn-primary-sm" onclick="openReviewAndSignModal('${r.id}', 'school')" style="background:var(--blue);flex-shrink:0;font-size:12px;padding:6px 12px"><i class="bi bi-file-earmark-check-fill me-1"></i> Consultar e Homologar</button>
           </div>
-        `).join('');
+        `);
+      });
+
+      if (allPendingItems.length === 0) {
+        overviewPending.innerHTML = '<div style="text-align:center;color:var(--muted);padding:24px">Nenhuma pendência para a escola.</div>';
+      } else {
+        overviewPending.innerHTML = allPendingItems.join('');
       }
     }
 
@@ -1233,6 +1793,48 @@ async function loadSchoolData() {
 
   } catch (error) {
     console.error('Erro ao carregar dados da escola:', error);
+  }
+}
+
+function exportSchoolInternshipsCSV() {
+  if (!schoolInternshipsCache || schoolInternshipsCache.length === 0) {
+    toast('⚠️ Nenhum estágio cadastrado para exportação.');
+    return;
+  }
+  const headers = ['Aluno', 'RM / Identificador', 'Empresa', 'Setor', 'Início', 'Término Previsto', 'Carga Semanal (h)', 'Total Estimado (h)', 'Status'];
+  const rows = schoolInternshipsCache.map(i => [
+    `"${(i.student_name || '').replace(/"/g, '""')}"`,
+    `"${(i.student_identifier || '').replace(/"/g, '""')}"`,
+    `"${(i.company_name || '').replace(/"/g, '""')}"`,
+    `"${(i.sector || '').replace(/"/g, '""')}"`,
+    `"${formatDate(i.start_date)}"`,
+    `"${formatDate(i.end_date)}"`,
+    i.weekly_hours || 0,
+    i.total_hours || 0,
+    `"${i.status || ''}"`
+  ]);
+
+  const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\r\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `estagify_relacao_estagios_${new Date().toISOString().split('T')[0]}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('📊 Relação de estágios exportada com sucesso (CSV)!');
+}
+
+async function schoolApproveInternship(internshipId) {
+  try {
+    toast('⏳ Homologando estágio e gerando Termo de Compromisso digital...');
+    await api.approveInternship(internshipId, 'Homologado pela coordenação', 'school');
+    toast('🎉 Estágio ativado! Termo de Compromisso assinado digitalmente com sucesso.');
+    await loadSchoolData();
+  } catch (err) {
+    toast('❌ ' + err.message);
   }
 }
 
@@ -1314,18 +1916,36 @@ async function schoolReject(reportId) {
 }
 
 // ─── UTILITARIOS ───
-function toast(msg) {
+function toast(msg, type = 'auto') {
   const ct = document.getElementById('toastCt');
   if (!ct) return;
   const el = document.createElement('div');
   el.className = 'toast-msg';
-  el.textContent = msg;
+
+  let detectedType = type;
+  if (type === 'auto') {
+    const lower = String(msg).toLowerCase();
+    if (msg.includes('✅') || lower.includes('sucesso') || lower.includes('aprovado') || lower.includes('homologado')) {
+      detectedType = 'success';
+    } else if (msg.includes('❌') || lower.includes('erro') || lower.includes('falha') || lower.includes('inválid')) {
+      detectedType = 'error';
+    } else if (msg.includes('⚠️') || lower.includes('atenção') || lower.includes('pendênc') || lower.includes('revisão')) {
+      detectedType = 'warning';
+    } else {
+      detectedType = 'info';
+    }
+  }
+
+  el.classList.add('toast-' + detectedType);
+  el.innerHTML = `<span>${msg}</span><i class="bi bi-x-lg ms-auto" style="font-size:11px;opacity:.6"></i>`;
+  el.onclick = () => el.remove();
   ct.appendChild(el);
   setTimeout(() => {
     el.style.opacity = '0';
-    el.style.transition = 'opacity .3s';
+    el.style.transform = 'translateY(10px)';
+    el.style.transition = 'all .3s cubic-bezier(.4,0,.2,1)';
     setTimeout(() => el.remove(), 300);
-  }, 3000);
+  }, 4000);
 }
 
 function scrollToFeatures() {
@@ -1333,8 +1953,205 @@ function scrollToFeatures() {
   if (el) el.scrollIntoView({ behavior: 'smooth' });
 }
 
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function initScrollToTop() {
+  const btn = document.getElementById('btn-back-to-top');
+  if (!btn) return;
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 300) {
+      btn.classList.add('visible');
+    } else {
+      btn.classList.remove('visible');
+    }
+  });
+}
+
+function toggleMobileNav() {
+  const menu = document.getElementById('mobile-nav-menu');
+  const icon = document.getElementById('mobile-menu-icon');
+  if (!menu) return;
+  const isHidden = menu.style.display === 'none' || !menu.style.display;
+  menu.style.display = isHidden ? 'block' : 'none';
+  if (icon) {
+    if (isHidden) {
+      icon.classList.remove('bi-list');
+      icon.classList.add('bi-x-lg');
+    } else {
+      icon.classList.remove('bi-x-lg');
+      icon.classList.add('bi-list');
+    }
+  }
+}
+
+function handleQuickValidate(e) {
+  if (e) e.preventDefault();
+  const input = document.getElementById('quick-val-code');
+  if (!input) return;
+  const code = input.value.trim().toUpperCase();
+  if (!code) {
+    toast('⚠️ Digite o código verificador do documento.', 'warning');
+    return;
+  }
+  window.open(`/validar/${encodeURIComponent(code)}`, '_blank');
+}
+
+// ─── MÁSCARAS DE FORMULÁRIO (CPF, CNPJ, TELEFONE) ───
+function formatMaskValue(val, maskType) {
+  if (!val) return '';
+  const str = String(val).trim();
+  const digits = str.replace(/\D/g, '');
+  if (!digits) return str;
+
+  if (maskType === 'cpf') {
+    const d = digits.slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 6) return d.replace(/(\d{3})(\d+)/, '$1.$2');
+    if (d.length <= 9) return d.replace(/(\d{3})(\d{3})(\d+)/, '$1.$2.$3');
+    return d.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+  }
+
+  if (maskType === 'cnpj') {
+    const d = digits.slice(0, 14);
+    if (d.length <= 2) return d;
+    if (d.length <= 5) return d.replace(/(\d{2})(\d+)/, '$1.$2');
+    if (d.length <= 8) return d.replace(/(\d{2})(\d{3})(\d+)/, '$1.$2.$3');
+    if (d.length <= 12) return d.replace(/(\d{2})(\d{3})(\d{3})(\d+)/, '$1.$2.$3/$4');
+    return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{1,2})/, '$1.$2.$3/$4-$5');
+  }
+
+  if (maskType === 'cpf-cnpj') {
+    if (digits.length <= 11) {
+      const d = digits;
+      if (d.length <= 3) return d;
+      if (d.length <= 6) return d.replace(/(\d{3})(\d+)/, '$1.$2');
+      if (d.length <= 9) return d.replace(/(\d{3})(\d{3})(\d+)/, '$1.$2.$3');
+      return d.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+    } else {
+      const d = digits.slice(0, 14);
+      return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{1,2})/, '$1.$2.$3/$4-$5');
+    }
+  }
+
+  if (maskType === 'phone') {
+    const d = digits.slice(0, 11);
+    if (d.length <= 2) return d.length ? `(${d}` : '';
+    if (d.length <= 6) return d.replace(/(\d{2})(\d+)/, '($1) $2');
+    if (d.length <= 10) return d.replace(/(\d{2})(\d{4})(\d+)/, '($1) $2-$3');
+    return d.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  }
+
+  return val;
+}
+
+function applyMaskToInput(input) {
+  if (!input) return;
+  const maskType = input.getAttribute('data-mask');
+  if (!maskType) return;
+  const raw = input.value;
+  const digits = raw.replace(/\D/g, '');
+  if (maskType === 'cpf-cnpj' && digits.length > 0 && digits.length <= 8 && !raw.includes('.') && !raw.includes('-')) {
+    return;
+  }
+  input.value = formatMaskValue(raw, maskType);
+}
+
+function onRegisterRoleChange() {
+  const role = document.getElementById('reg-role')?.value;
+  const nameLabel = document.getElementById('reg-name-label');
+  const nameInput = document.getElementById('reg-name');
+  const idLabel = document.getElementById('reg-identifier-label');
+  const idInput = document.getElementById('reg-identifier');
+
+  if (!idInput) return;
+
+  if (role === 'student') {
+    if (nameLabel) nameLabel.textContent = 'Nome Completo do Aluno(a)';
+    if (nameInput) nameInput.placeholder = 'Ex: Ana Clara Souza';
+    if (idLabel) idLabel.textContent = 'RM (Registro de Matrícula)';
+    idInput.placeholder = 'Ex: 123456 ou CPF';
+    idInput.setAttribute('data-mask', 'cpf-cnpj');
+    idInput.maxLength = 18;
+  } else if (role === 'company') {
+    if (nameLabel) nameLabel.textContent = 'Razão Social / Nome da Empresa';
+    if (nameInput) nameInput.placeholder = 'Ex: TechCorp Inovação Digital Ltda.';
+    if (idLabel) idLabel.textContent = 'CNPJ da Empresa';
+    idInput.placeholder = '00.000.000/0000-00';
+    idInput.setAttribute('data-mask', 'cnpj');
+    idInput.maxLength = 18;
+  } else if (role === 'school') {
+    if (nameLabel) nameLabel.textContent = 'Nome da Instituição de Ensino';
+    if (nameInput) nameInput.placeholder = 'Ex: ETEC Vasco Antônio Venchiarutti';
+    if (idLabel) idLabel.textContent = 'CNPJ ou Código MEC';
+    idInput.placeholder = '00.000.000/0000-00';
+    idInput.setAttribute('data-mask', 'cnpj');
+    idInput.maxLength = 18;
+  }
+  applyMaskToInput(idInput);
+}
+
+function initInputMasks() {
+  document.addEventListener('input', (e) => {
+    const target = e.target;
+    if (target && target.matches && target.matches('input[data-mask]')) {
+      const maskType = target.getAttribute('data-mask');
+      if (maskType) {
+        const raw = target.value;
+        const digits = raw.replace(/\D/g, '');
+        if (maskType === 'cpf-cnpj' && digits.length > 0 && digits.length <= 8 && !raw.includes('.') && !raw.includes('-')) {
+          return;
+        }
+        target.value = formatMaskValue(raw, maskType);
+      }
+    }
+  });
+
+  document.querySelectorAll('input[data-mask]').forEach(inp => {
+    if (inp.value) {
+      applyMaskToInput(inp);
+    }
+  });
+
+  onRegisterRoleChange();
+}
+
 // ─── INICIALIZACAO ───
 document.addEventListener('DOMContentLoaded', async () => {
+  initInputMasks();
+  initScrollToTop();
+
+  // Fechamento de modal com clique fora e ESC
+  const pdfModal = document.getElementById('pdf-viewer-modal');
+  if (pdfModal) {
+    pdfModal.addEventListener('click', (e) => {
+      if (e.target === pdfModal) {
+        closePdfViewer();
+      }
+    });
+  }
+  const internModal = document.getElementById('modal-new-internship');
+  if (internModal) {
+    internModal.addEventListener('click', (e) => {
+      if (e.target === internModal) {
+        closeNewInternshipModal();
+      }
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('pdf-viewer-modal');
+      if (modal && modal.style.display !== 'none') {
+        closePdfViewer();
+      }
+      const iModal = document.getElementById('modal-new-internship');
+      if (iModal && iModal.style.display !== 'none') {
+        closeNewInternshipModal();
+      }
+    }
+  });
+
   if (api.token) {
     try {
       const data = await api.me();
@@ -1344,5 +2161,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       api.setToken(null);
       showPage('page-landing');
     }
+  }
+
+  // Auto-abrir login quando redirecionado pelo admin (?show=login)
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('show') === 'login' && !api.token) {
+    openLogin();
+    // Limpa o parâmetro da URL sem recarregar
+    window.history.replaceState({}, document.title, '/');
   }
 });

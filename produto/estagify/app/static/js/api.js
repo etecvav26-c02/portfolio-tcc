@@ -79,11 +79,29 @@ class ApiService {
     return await this.request('/auth/me');
   }
 
+  async forgotPassword(email, identifier = null) {
+    return await this.request('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email, identifier })
+    });
+  }
+
+  async resetPassword({ email, new_password, identifier = null, reset_token = null }) {
+    return await this.request('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ email, new_password, identifier, reset_token })
+    });
+  }
+
   // --- Estágios ---
   async getInternships(params = {}) {
     const query = new URLSearchParams(params).toString();
     const endpoint = '/internships' + (query ? `?${query}` : '');
     return await this.request(endpoint);
+  }
+
+  async getPendingInternships() {
+    return await this.request('/internships/pending');
   }
 
   async createInternship(internshipData) {
@@ -92,6 +110,34 @@ class ApiService {
       body: JSON.stringify(internshipData)
     });
   }
+
+  async approveInternship(internshipId, notes = '', asRole = null) {
+    const payload = { notes };
+    if (asRole) payload['as'] = asRole;
+    return await this.request(`/internships/${internshipId}/approve`, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async rejectInternship(internshipId, notes = '') {
+    return await this.request(`/internships/${internshipId}/reject`, {
+      method: 'POST',
+      body: JSON.stringify({ notes })
+    });
+  }
+
+  // --- Empresas e Instituições ---
+  async getCompanies(params = {}) {
+    const query = new URLSearchParams(params).toString();
+    const endpoint = '/companies' + (query ? `?${query}` : '');
+    return await this.request(endpoint);
+  }
+
+  async getInstitutions() {
+    return await this.request('/institutions');
+  }
+
 
   // --- Relatórios ---
   async getReports(params = {}) {
