@@ -1,5 +1,7 @@
 > [!IMPORTANT]
-> O presente repositório é referente a um trabalho desenvolvido sob a disciplina de Trabalho de Conclusão de Curso (TCC), no curso técnico em Desenvolvimento de Sistemas.
+> O presente repositório é referente a um trabalho desenvolvido sob a disciplina de Trabalho de Conclusão de Curso (TCC), no curso técnico em Desenvolvimento de Sistemas. 
+> <br>Professores orientadores: Ronildo Aparecido Ferreira e Luciana Ferreira Baptista
+> <br>Escola Técnica Estadual Vasco Antônio Venchiarutti (ETECVAV)
 
 ## Estagify
 O sistema aqui desenvolvido, *Estagify,* tem por fim digitalizar e centralizar o processo de registro e acompanhamento de estágios curriculares.
@@ -60,6 +62,50 @@ O Estagify conta com um motor de assinatura digital **100% local**, eliminando a
 - **Assinaturas Incrementais**: Suporte ao fluxo tripartite (Aluno → Supervisor → Escola) no mesmo PDF sem quebrar assinaturas anteriores.
 - **Carimbo**: Fusão dos dados individuais com o selo criptográfico X.509.
 - **Validação Pública por QR Code**: Verificação instantânea da autenticidade do PDF através da leitura do QR Code impresso no rodapé.
+
+## Demonstração
+
+### Homepage
+<p align="center">
+  <img src="images/homepage.png"
+       alt="Homepage"
+       width="800">
+</p>
+
+### Painel Principal (Aluno)
+<p align="center">
+  <img src="images/dashboard.png"
+       alt="Dashboard"
+       width="800">
+</p>
+
+### Painel Administrativo
+<p align="center">
+  <img src="images/paineladmin.png"
+       alt="PainelAdmin"
+       width="800">
+</p>
+
+### Documentação da API
+<p align="center">
+  <img src="images/apidocs.png"
+       alt="APIdocs"
+       width="800">
+</p>
+
+### Página de Validação
+<p align="center">
+  <img src="images/validacao.png"
+       alt="Validacao"
+       width="800">
+</p>
+
+### Exemplo de Documento Gerado e Assinado
+<p align="center">
+  <img src="images/documento.png"
+       alt="ExemploDocumento"
+       width="600">
+</p>
 
 ## Declaração de uso de inteligência artificial
 O presente projeto fez uso do Claude Sonnet 4.6, Gemini versões 3.1 Pro e 3.8 Flash, NotebookLM e do GitHub Copilot para nomeação de *commits*, a fim de auxiliar no desenvolvimento e na documentação da plataforma, com revisão de código e comparação de possíveis soluções. O código foi integralmente analisado, verificado e testado pelos alunos.
