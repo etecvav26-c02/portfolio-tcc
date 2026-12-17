@@ -54,8 +54,6 @@ A aplicação estará disponível em `http://localhost:5001`.
 - **Documentação Swagger**: `http://localhost:5001/apidocs`
 - **Painel Admin**: `http://localhost:5001/admin`
 
-Para mais detalhes sobre endpoints, modelos de dados e a arquitetura de assinatura criptográfica, consulte a [Documentação do Projeto].
-
 ## Sistema de assinatura digital nativa (pyHanko)
 O Estagify conta com um motor de assinatura digital **100% local**, eliminando a dependência de serviços pagos de terceiros:
 - **Conformidade PAdES**: Garantia de integridade e não repúdio legal.
